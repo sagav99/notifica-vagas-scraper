@@ -97,3 +97,15 @@ def test_helpers():
     assert act.numero_edital("Concurso Público 001/2026") == "001/2026"
     assert act.identificador_externo("tupy", 101, "Médico Pediatra - 20h") == "act-tupy-101-medico-pediatra-20h"
     assert act.escolher_edital([]) is None
+
+
+def test_escolher_edital_varios_por_entidade_usa_o_orgao():
+    """Pedras Grandes/SC (2026-11-28): o processo traz um edital por entidade; o da Prefeitura, não o do SAMAE, tem os cargos de médico."""
+    arqs = [
+        act.Arquivo("Edital de Abertura e Inscrições (SAMAE)", "u-samae", None),
+        act.Arquivo("Edital de Abertura e Inscrições (FUMPEG)", "u-fumpeg", None),
+        act.Arquivo("Edital de Abertura e Inscrições (Prefeitura)", "u-prefeitura", None),
+    ]
+    assert act.escolher_edital(arqs, "Município de Pedras Grandes").url == "u-prefeitura"
+    assert act.escolher_edital(arqs, "Serviço Autônomo Municipal de Água e Esgoto (SAMAE)").url == "u-samae"
+    assert act.escolher_edital(arqs).url == "u-samae"  # sem órgão: comportamento antigo

@@ -242,15 +242,34 @@ def parse_detalhe(html: str) -> Detalhe:
 _RUIM = ("resultado", "gabarito", "homologa", "convoca", "classifica", "recurso")
 
 
-def escolher_edital(arquivos: list[Arquivo]) -> Arquivo | None:
+_SINONIMOS_ORGAO = {"prefeitura": "municipio", "municipal": "municipio", "camara": "camara", "fundacao": "fundacao"}
+
+
+def _tokens_orgao(texto: str) -> set[str]:
+    import unicodedata
+
+    t = unicodedata.normalize("NFD", (texto or "").lower()).encode("ascii", "ignore").decode()
+    return {_SINONIMOS_ORGAO.get(x, x) for x in re.findall(r"[a-z]{3,}", t)} - {"edital", "abertura", "inscricoes", "inscricao", "processo", "seletivo", "para", "dos", "das"}
+
+
+def escolher_edital(arquivos: list[Arquivo], orgao: str | None = None) -> Arquivo | None:
     """Edital de abertura/anexos; ignora resultado etc. Sem candidato
-    ideal, o primeiro arquivo não-ruim; sem nenhum, None."""
+    ideal, o primeiro arquivo não-ruim; sem nenhum, None.
+
+    Achado 2026-11-28 (Pedras Grandes/SC): o MESMO processo traz um edital por entidade ("Edital de Abertura e Inscrições (SAMAE)",
+    "(FUMPEG)", "(Prefeitura)"); pegar o primeiro ligou as vagas de médico da Prefeitura ao edital do SAMAE (Encanador/Operador de ETA) e o
+    Gemini as rejeitou. Com vários candidatos, `orgao` (ex.: "Município de Pedras Grandes") escolhe o rótulo que combina: "Município"/"Prefeitura"
+    casam entre si e a sigla de autarquia/fundação (SAMAE, FUMPEG) não casa com o órgão."""
     if not arquivos:
         return None
-    for a in arquivos:
-        r = a.rotulo.lower()
-        if "edital" in r and "retifica" not in r and not any(x in r for x in _RUIM):
-            return a
+    candidatos = [a for a in arquivos if "edital" in a.rotulo.lower() and "retifica" not in a.rotulo.lower() and not any(x in a.rotulo.lower() for x in _RUIM)]
+    if len(candidatos) > 1 and orgao:
+        alvo = _tokens_orgao(orgao)
+        melhor = max(candidatos, key=lambda a: len(_tokens_orgao(re.sub(r"^.*?\(", "", a.rotulo)) & alvo) if "(" in a.rotulo else -1)
+        if "(" in melhor.rotulo and _tokens_orgao(re.sub(r"^.*?\(", "", melhor.rotulo)) & alvo:
+            return melhor
+    if candidatos:
+        return candidatos[0]
     for a in arquivos:
         if not any(x in a.rotulo.lower() for x in _RUIM):
             return a

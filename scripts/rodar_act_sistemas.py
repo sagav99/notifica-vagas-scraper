@@ -63,7 +63,7 @@ def processar_edital(conn, fonte_id: str, tenant: str, item: act.ItemListagem, j
         print(f"  aviso: município '{detalhe.municipio}/{detalhe.uf}' não encontrado no IBGE, pulando")
         return 0
 
-    edital = act.escolher_edital(detalhe.arquivos)
+    edital = act.escolher_edital(detalhe.arquivos, detalhe.orgao)
     url_evidencia = edital.url if edital else item.url_detalhe
     tipo_documento = "pdf" if edital else "html"
     titulo = detalhe.titulo or item.tipo_numero
