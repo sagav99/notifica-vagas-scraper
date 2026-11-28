@@ -648,6 +648,7 @@ def listar_vagas_revisadas_para_consistencia(conn: psycopg.Connection) -> list[d
             join public.municipios m on m.codigo_ibge = v.municipio_id
             where v.revisao_status in ('aprovada', 'rejeitada', 'incompleta')
               and left(coalesce(v.revisao_motivo, ''), 15) != '[filtro médico]'
+              and coalesce(v.revisao_motivo, '') not ilike 'a pedido do usu%'  -- aprovação/rejeição manual do usuário nunca é reavaliada
             order by v.municipio_id, v.numero_edital
             """
         )
@@ -693,6 +694,7 @@ def aplicar_revisao(conn: psycopg.Connection, *, vaga_id: str, decisao: str, mot
                 revisado_em = now(),
                 revisado_por = null
             where id = %(vaga_id)s
+              and coalesce(revisao_motivo, '') not ilike 'a pedido do usu%%'  -- decisão manual do usuário nunca é sobrescrita pelo Gemini
             """,
             {"decisao": decisao, "motivo": motivo, "vaga_id": vaga_id},
         )
@@ -1031,6 +1033,7 @@ def marcar_nao_e_vaga_de_emprego(conn: psycopg.Connection, *, vaga_id: str, moti
             set revisao_status = 'rejeitada', revisao_motivo = %(motivo)s,
                 revisado_em = now(), revisado_por = null
             where id = %(vaga_id)s
+              and coalesce(revisao_motivo, '') not ilike 'a pedido do usu%%'  -- decisão manual do usuário nunca é sobrescrita
             """,
             {"motivo": motivo, "vaga_id": vaga_id},
         )
