@@ -51,7 +51,7 @@ from typing import Any
 
 import requests
 
-from . import quota_gemini
+from . import log_chamadas, quota_gemini
 
 _CERCA_MARKDOWN = re.compile(r"^```(?:json)?\s*|\s*```$")
 _ESCAPE_INVALIDO = re.compile(r'\\(?!["\\/bfnrt]|u[0-9a-fA-F]{4})')
@@ -257,13 +257,16 @@ def _chamar_uma_vez(
     quota_gemini.garantir_folga_diaria(modelo)
     esperar_rate_limit(modelo)
     aguardar_orcamento_tpm(modelo, tokens_estimados)
+    inicio = time.monotonic()
     try:
         resposta = requests.post(url, params={"key": chave}, json=body, timeout=timeout)
     except requests.RequestException:
         quota_gemini.registrar_chamada(modelo, erro=True)
+        log_chamadas.registrar_erro_rede(modelo, body, int((time.monotonic() - inicio) * 1000))
         raise
     status = getattr(resposta, "status_code", None)
     quota_gemini.registrar_chamada(modelo, erro=isinstance(status, int) and status >= 400)
+    log_chamadas.registrar_gemini(modelo, body, resposta, int((time.monotonic() - inicio) * 1000))
     tokens_usados = tokens_estimados
     try:
         uso = resposta.json().get("usageMetadata", {})

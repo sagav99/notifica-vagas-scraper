@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import os
 
-from . import gemini_util, quota_gemini
+from . import gemini_util, log_chamadas, quota_gemini
 
 MODELO_PADRAO = quota_gemini.MODELO_PADRAO
 URL_API = "https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
@@ -184,9 +184,11 @@ def extrair_vagas_de_texto(
         raise ErroExtracaoGemini(f"Resposta inesperada do Gemini: {dados}") from exc
 
     try:
-        return gemini_util.parsear_json_resposta(texto_resposta)
+        extraido = gemini_util.parsear_json_resposta(texto_resposta)
     except json.JSONDecodeError as exc:
         raise ErroExtracaoGemini(f"JSON inválido do Gemini: {texto_resposta[:500]}") from exc
+    log_chamadas.registrar_campos_uteis(extraido)
+    return extraido
 
 
 def conferir_vagas_de_texto(
