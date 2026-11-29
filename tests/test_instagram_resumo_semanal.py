@@ -1,4 +1,4 @@
-"""Dia da semana -> tipo do post do resumo semanal (sábado = abertura, domingo = fechamento)."""
+"""Dia da semana -> tipo do post do resumo semanal (sábado = abertura, domingo = fechamento, seg a sex = vaga do dia)."""
 
 import importlib.util
 from datetime import date
@@ -17,6 +17,6 @@ def test_domingo_e_fechamento():
     assert postar.tipo_do_dia(date(2026, 11, 15)) == "fechamento"
 
 
-def test_dia_util_nao_posta():
-    assert postar.tipo_do_dia(date(2026, 11, 13)) is None  # sexta
-    assert postar.tipo_do_dia(date(2026, 11, 9)) is None  # segunda
+def test_dia_util_e_post_da_vaga_do_dia():
+    assert postar.tipo_do_dia(date(2026, 11, 13)) == "vaga"  # sexta
+    assert postar.tipo_do_dia(date(2026, 11, 9)) == "vaga"  # segunda
