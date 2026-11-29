@@ -16,6 +16,7 @@ from __future__ import annotations
 import io
 import json
 import re
+import time
 import unicodedata
 import zipfile
 from dataclasses import dataclass
@@ -137,15 +138,23 @@ def listar_zips_sc(dias: int, *, hoje: date, sessao: requests.Session | None = N
     meses = {(inicio.year, inicio.month), (hoje.year, hoje.month)}
     zips: list[dict] = []
     for ano, mes in sorted(meses):
-        resposta = sessao.get(
-            f"{CKAN_BASE}/package_show",
-            params={"id": f"domsc-publicacoes-de-{mes:02d}-{ano}"},
-            headers={"User-Agent": USER_AGENT},
-            timeout=60,
-        )
+        for tentativa in range(3):  # achado 2026-11-29: o CKAN do CIGA devolve 504 de vez em quando a partir do GitHub
+            try:
+                resposta = sessao.get(
+                    f"{CKAN_BASE}/package_show",
+                    params={"id": f"domsc-publicacoes-de-{mes:02d}-{ano}"},
+                    headers={"User-Agent": USER_AGENT},
+                    timeout=60,
+                )
+                if resposta.status_code != 404:
+                    resposta.raise_for_status()
+                break
+            except requests.RequestException:
+                if tentativa == 2:
+                    raise
+                time.sleep(10 * (tentativa + 1))
         if resposta.status_code == 404:
             continue
-        resposta.raise_for_status()
         for recurso in resposta.json()["result"]["resources"]:
             achado = re.search(r"cigadados_publicacoes_(\d{4})_(\d{2})_(\d{2})_", recurso["url"])
             if not achado:
