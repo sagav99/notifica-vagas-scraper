@@ -17,6 +17,7 @@ Requer DATABASE_URL (e GEMINI_API_KEY fora do dry-run).
 from __future__ import annotations
 
 import sys
+import time
 import unicodedata
 from datetime import date
 from pathlib import Path
@@ -113,15 +114,32 @@ def processar(conn, cand: ocm.Candidato, codigo_ibge: int) -> int:
     return total
 
 
+def baixar_feed() -> dict:
+    """Feed do Apps Script do O Concurso Médico, com até 3 tentativas. Achado 2026-11-29: o Histórico do Sul falhou 3 dias seguidos com
+    `JSONDecodeError` porque o Apps Script devolveu uma página que não é JSON (limite de uso/erro passageiro) — agora espera e tenta de novo,
+    e se persistir diz o que veio em vez de estourar um traceback."""
+    ultimo = ""
+    for tentativa in range(3):
+        resposta = requests.get(ocm.FEED_URL, headers={"User-Agent": USER_AGENT}, timeout=60)
+        try:
+            resposta.raise_for_status()
+            return resposta.json()
+        except (requests.HTTPError, ValueError):
+            ultimo = f"HTTP {resposta.status_code}, {resposta.headers.get('content-type')}: {resposta.text[:200]!r}"
+            print(f"feed do O Concurso Médico inválido (tentativa {tentativa + 1}/3): {ultimo}")
+            if tentativa < 2:
+                time.sleep(45)
+    raise SystemExit(f"feed do O Concurso Médico indisponível depois de 3 tentativas: {ultimo}")
+
+
 def main(dry_run: bool, maximo: int = MAX_NOVOS_POR_EXECUCAO, historico_ufs: tuple[str, ...] = ()) -> None:
     conn = db.conectar()
     try:
-        resposta = requests.get(ocm.FEED_URL, headers={"User-Agent": USER_AGENT}, timeout=60)
-        resposta.raise_for_status()
-        candidatos = ocm.listar_candidatos(resposta.json())
+        feed = baixar_feed()
+        candidatos = ocm.listar_candidatos(feed)
         if historico_ufs:
             # Encerrados só das UFs pedidas, DEPOIS dos abertos (que têm prioridade na cota).
-            candidatos += [c for c in ocm.listar_candidatos(resposta.json(), ufs=historico_ufs, historico=True) if c.status == "encerradas"]
+            candidatos += [c for c in ocm.listar_candidatos(feed, ufs=historico_ufs, historico=True) if c.status == "encerradas"]
         print(f"{len(candidatos)} concurso(s) de {'/'.join(UFS_PROJETO)} abertos ou previstos na lista deles.")
 
         codigo_por_nome_uf = {
