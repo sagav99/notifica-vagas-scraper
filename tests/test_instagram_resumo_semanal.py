@@ -20,3 +20,8 @@ def test_domingo_e_fechamento():
 def test_dia_util_e_post_da_vaga_do_dia():
     assert postar.tipo_do_dia(date(2026, 11, 13)) == "vaga"  # sexta
     assert postar.tipo_do_dia(date(2026, 11, 9)) == "vaga"  # segunda
+
+
+def test_slides_esperados_por_tipo():
+    # post da vaga do dia = 5 slides desde 28/11; o poster barrava com 4
+    assert postar.SLIDES_POR_TIPO == {"abertura": 7, "fechamento": 7, "vaga": 5}
