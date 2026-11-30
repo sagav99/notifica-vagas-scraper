@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 import requests
 
 from notifica_vagas_scraper import db, gemini_pdf, gemini_util
+from notifica_vagas_scraper.deteccao_bloqueio import parece_pdf_valido
 from notifica_vagas_scraper.fontes import oconcursomedico as ocm
 from notifica_vagas_scraper.ufs import UFS_PROJETO
 
@@ -66,6 +67,8 @@ def processar(conn, cand: ocm.Candidato, codigo_ibge: int) -> int:
         resposta.raise_for_status()
     except requests.RequestException as exc:
         raise DownloadFalhou(str(exc)) from exc
+    if not parece_pdf_valido(resposta.content):
+        raise DownloadFalhou(f"não é PDF ({resposta.headers.get('content-type')}, {len(resposta.content)} bytes)")
     extraido = gemini_pdf.extrair_vagas_de_pdf(resposta.content)
     if not extraido.get("vagas"):
         print(f"  aviso: Gemini não retornou vagas pra {cand.edital_url}")
