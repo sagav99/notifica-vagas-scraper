@@ -113,6 +113,7 @@ def coletar_candidatas_sigpub(uf: str, dias: int, hoje: date, sessao: requests.S
         raise RuntimeError(f"{uf}: as buscas do SIGPub devolveram 0 matérias em dia útil (HTML mudou ou diário fora do ar?)")
 
     candidatas: list[dict] = []
+    falhas_materia = 0
     for r in cartoes.values():
         if diarios_sul._EXCLUIR_TITULO.search(r.titulo):
             continue
@@ -122,8 +123,10 @@ def coletar_candidatas_sigpub(uf: str, dias: int, hoje: date, sessao: requests.S
         if conn is not None and db.buscar_codigo_ibge_local(conn, nome, uf) is None:
             continue
         time.sleep(PAUSA_S)
-        resposta = sessao.get(r.url_load, headers={"User-Agent": diarios_sul.USER_AGENT}, timeout=45)
-        resposta.raise_for_status()
+        resposta = _baixar_materia(sessao, r.url_load)
+        if resposta is None:
+            falhas_materia += 1
+            continue
         texto = diarios_sul.texto_materia_sigpub(resposta.text)
         if not diarios_sul.eh_candidata(r.titulo, texto):
             continue
@@ -137,7 +140,25 @@ def coletar_candidatas_sigpub(uf: str, dias: int, hoje: date, sessao: requests.S
                 "codigo": r.codigo,
             }
         )
+    # 03/12: o diariomunicipal.com.br passou a responder 429 aos runners do GitHub e derrubava a rodada inteira; agora uma matéria
+    # que não baixa é pulada (a próxima rodada tenta de novo), mas se a maioria falhar o workflow continua vermelho.
+    if falhas_materia:
+        print(f"  AVISO {uf}: {falhas_materia} matéria(s) não baixaram (429/erro) e ficaram para a próxima rodada.")
+        if falhas_materia > len(cartoes) / 2:
+            raise RuntimeError(f"{uf}: {falhas_materia} de {len(cartoes)} matérias não baixaram (site bloqueando?)")
     return candidatas
+
+
+def _baixar_materia(sessao, url: str):
+    """GET da matéria com espera crescente em 429/5xx; devolve None se continuar falhando."""
+    for espera in (0, 20, 60, 120):
+        time.sleep(espera)
+        resposta = sessao.get(url, headers={"User-Agent": diarios_sul.USER_AGENT}, timeout=45)
+        if resposta.status_code == 429 or resposta.status_code >= 500:
+            continue
+        resposta.raise_for_status()
+        return resposta
+    return None
 
 
 def processar(conn, fonte_id, uf: str, cand: dict, codigo_ibge: int, hoje: date) -> int:
