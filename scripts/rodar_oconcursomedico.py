@@ -122,17 +122,17 @@ def baixar_feed() -> dict:
     `JSONDecodeError` porque o Apps Script devolveu uma página que não é JSON (limite de uso/erro passageiro) — agora espera e tenta de novo,
     e se persistir diz o que veio em vez de estourar um traceback."""
     ultimo = ""
-    for tentativa in range(3):
+    for tentativa in range(4):
         resposta = requests.get(ocm.FEED_URL, headers={"User-Agent": USER_AGENT}, timeout=60)
         try:
             resposta.raise_for_status()
             return resposta.json()
         except (requests.HTTPError, ValueError):
             ultimo = f"HTTP {resposta.status_code}, {resposta.headers.get('content-type')}: {resposta.text[:200]!r}"
-            print(f"feed do O Concurso Médico inválido (tentativa {tentativa + 1}/3): {ultimo}")
-            if tentativa < 2:
-                time.sleep(45)
-    raise SystemExit(f"feed do O Concurso Médico indisponível depois de 3 tentativas: {ultimo}")
+            print(f"feed do O Concurso Médico inválido (tentativa {tentativa + 1}/4): {ultimo}")
+            if tentativa < 3:
+                time.sleep(120)  # 03/12: o Apps Script devolve página de limite de uso; esperar mais que 45 s
+    raise SystemExit(f"feed do O Concurso Médico indisponível depois de 4 tentativas: {ultimo}")
 
 
 def main(dry_run: bool, maximo: int = MAX_NOVOS_POR_EXECUCAO, historico_ufs: tuple[str, ...] = ()) -> None:
