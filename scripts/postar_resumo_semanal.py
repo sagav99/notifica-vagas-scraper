@@ -72,7 +72,7 @@ def main() -> int:
 
     with conectar() as conn:
         if a.story_teste:
-            linha = conn.execute("select conteudo from public.posts_resumo_instagram_slides where dia = %s and tipo = %s and nome = 'slide-1.png'", (dia, tipo)).fetchone()
+            linha = conn.execute("select conteudo from public.posts_resumo_instagram_slides where dia = %s and tipo = %s and nome = 'slide-01.png'", (dia, tipo)).fetchone()
             if not linha:
                 print(f"Sem slide-1 de {tipo} em {dia}.", file=sys.stderr)
                 return 1
@@ -130,7 +130,7 @@ def main() -> int:
         try:
             with tempfile.TemporaryDirectory() as tmp:
                 caminho = Path(tmp) / "story.png"
-                caminho.write_bytes(montar_story(arquivos["slide-1.png"]))
+                caminho.write_bytes(montar_story(arquivos[slides[0]]))
                 url_story = hospedar_imagem(caminho, f"story-{tipo}-{dia}.png")
             print(f"Publicado (story): media {publicar_story_no_instagram(url_story)}")
         except Exception as erro:  # noqa: BLE001
