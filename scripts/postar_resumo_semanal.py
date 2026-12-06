@@ -132,8 +132,16 @@ def main() -> int:
                 caminho = Path(tmp) / "story.png"
                 caminho.write_bytes(montar_story(arquivos[slides[0]]))
                 url_story = hospedar_imagem(caminho, f"story-{tipo}-{dia}.png")
-            print(f"Publicado (story): media {publicar_story_no_instagram(url_story)}")
+            story_id = publicar_story_no_instagram(url_story)
+            print(f"Publicado (story): media {story_id}")
+            conn.execute("update public.posts_resumo_instagram set ig_story_id = %s, story_erro = null, story_em = now() where dia = %s and tipo = %s", (story_id, dia, tipo))
+            conn.commit()
         except Exception as erro:  # noqa: BLE001
+            try:
+                conn.execute("update public.posts_resumo_instagram set story_erro = %s, story_em = now() where dia = %s and tipo = %s", (str(erro)[:500], dia, tipo))
+                conn.commit()
+            except Exception:  # noqa: BLE001
+                pass
             print(f"ERRO ao publicar o Story (o post do feed já saiu): {erro}", file=sys.stderr)
             avisar_admin(f"Story de {tipo} não saiu no Instagram", f"O carrossel de {dia:%d/%m} saiu, mas o Story da capa falhou: {str(erro)[:400]}")
     avisar_admin(f"Resumo de {tipo} publicado no Instagram", f"O carrossel do resumo de {rotulo} ({dia:%d/%m}) foi publicado no @medvagasapp (media {media_id}). Link do bot para os Stories: https://medvagasapp.com.br/w/stories")
