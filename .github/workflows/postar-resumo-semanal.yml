@@ -17,6 +17,10 @@ on:
         description: "Publicar mesmo sem o PDF do dia marcado como enviado"
         type: boolean
         default: false
+      story_teste:
+        description: "Só criar o container do Story com o slide 1 (não publica nada) para testar o token"
+        type: boolean
+        default: false
       tipo:
         description: "abertura (sábado) ou fechamento (domingo); vazio = pelo dia da semana"
         type: string
@@ -55,12 +59,14 @@ jobs:
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
           SEM_TRAVA: ${{ github.event_name == 'workflow_dispatch' && inputs.sem_trava || 'false' }}
+          STORY_TESTE: ${{ github.event_name == 'workflow_dispatch' && inputs.story_teste || 'false' }}
           TIPO: ${{ github.event_name == 'workflow_dispatch' && inputs.tipo || '' }}
           DATA: ${{ github.event_name == 'workflow_dispatch' && inputs.data || '' }}
         run: |
           ARGS=""
           if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           if [ "$SEM_TRAVA" = "true" ]; then ARGS="$ARGS --sem-trava"; fi
+          if [ "$STORY_TESTE" = "true" ]; then ARGS="$ARGS --story-teste"; fi
           if [ -n "$TIPO" ]; then ARGS="$ARGS --tipo $TIPO"; fi
           if [ -n "$DATA" ]; then ARGS="$ARGS --data $DATA"; fi
           python scripts/postar_resumo_semanal.py $ARGS

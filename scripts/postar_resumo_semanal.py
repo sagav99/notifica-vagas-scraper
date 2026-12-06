@@ -22,7 +22,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from notifica_vagas_scraper.db import conectar
-from notifica_vagas_scraper.instagram.publicar import hospedar_imagem, publicar_carrossel_no_instagram
+from notifica_vagas_scraper.instagram.publicar import hospedar_imagem, publicar_carrossel_no_instagram, publicar_story_no_instagram
+from notifica_vagas_scraper.instagram.story import montar_story
 
 SLIDES_ESPERADOS = 7  # abertura/fechamento; o post diário da vaga (tipo "vaga") tem 4
 SLIDES_POR_TIPO = {"abertura": 7, "fechamento": 7, "vaga": 5}
@@ -59,6 +60,8 @@ def main() -> int:
     ap.add_argument("--data", help="AAAA-MM-DD (padrão: hoje, Brasília)")
     ap.add_argument("--dry-run", action="store_true", help="só confere (trava, slides, legenda); não publica")
     ap.add_argument("--sem-trava", action="store_true", help="publica mesmo sem o PDF do dia marcado como enviado")
+    ap.add_argument("--sem-story", action="store_true", help="não publica o Story (capa do post) depois do carrossel")
+    ap.add_argument("--story-teste", action="store_true", help="só cria o container do Story com o slide 1 do dia (não publica nada) para testar a permissão do token")
     a = ap.parse_args()
     dia = date.fromisoformat(a.data) if a.data else datetime.now(ZoneInfo("America/Sao_Paulo")).date()
     tipo = a.tipo or tipo_do_dia(dia)
@@ -68,6 +71,18 @@ def main() -> int:
     rotulo = {"abertura": "sábado (vagas novas)", "fechamento": "domingo (vagas que fecham)", "vaga": "vaga do dia"}[tipo]
 
     with conectar() as conn:
+        if a.story_teste:
+            linha = conn.execute("select conteudo from public.posts_resumo_instagram_slides where dia = %s and tipo = %s and nome = 'slide-1.png'", (dia, tipo)).fetchone()
+            if not linha:
+                print(f"Sem slide-1 de {tipo} em {dia}.", file=sys.stderr)
+                return 1
+            with tempfile.TemporaryDirectory() as tmp:
+                caminho = Path(tmp) / "story.png"
+                caminho.write_bytes(montar_story(bytes(linha[0])))
+                url = hospedar_imagem(caminho, f"story-teste-{tipo}-{dia}.png")
+            print(f"Imagem do Story: {url}")
+            print(f"Container do Story criado e pronto (NADA publicado): {publicar_story_no_instagram(url, so_container=True)}")
+            return 0
         if conn.execute("select 1 from public.posts_resumo_instagram where dia = %s and tipo = %s and status = 'publicado'", (dia, tipo)).fetchone():
             print(f"O post de {tipo} de {dia} já foi publicado; nada a fazer.")
             return 0
@@ -111,6 +126,16 @@ def main() -> int:
             "on conflict (dia, tipo) do update set status = 'publicado', ig_media_id = excluded.ig_media_id, erro = null", (dia, tipo, media_id))
         conn.commit()
     print(f"Publicado (carrossel): media {media_id}")
+    if not a.sem_story:  # Story = capa (slide 1) do post; falha aqui nunca derruba nem desfaz o post do feed
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                caminho = Path(tmp) / "story.png"
+                caminho.write_bytes(montar_story(arquivos["slide-1.png"]))
+                url_story = hospedar_imagem(caminho, f"story-{tipo}-{dia}.png")
+            print(f"Publicado (story): media {publicar_story_no_instagram(url_story)}")
+        except Exception as erro:  # noqa: BLE001
+            print(f"ERRO ao publicar o Story (o post do feed já saiu): {erro}", file=sys.stderr)
+            avisar_admin(f"Story de {tipo} não saiu no Instagram", f"O carrossel de {dia:%d/%m} saiu, mas o Story da capa falhou: {str(erro)[:400]}")
     avisar_admin(f"Resumo de {tipo} publicado no Instagram", f"O carrossel do resumo de {rotulo} ({dia:%d/%m}) foi publicado no @medvagasapp (media {media_id}). Link do bot para os Stories: https://medvagasapp.com.br/w/stories")
     return 0
 
