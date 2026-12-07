@@ -26,7 +26,7 @@ from notifica_vagas_scraper.instagram.publicar import hospedar_imagem, publicar_
 from notifica_vagas_scraper.instagram.story import montar_story
 
 SLIDES_ESPERADOS = 7  # abertura/fechamento; o post diário da vaga (tipo "vaga") tem 4
-SLIDES_POR_TIPO = {"abertura": 7, "fechamento": 7, "vaga": 5}
+SLIDES_POR_TIPO = {"abertura": 7, "fechamento": 7, "vaga": 6}
 
 
 def tipo_do_dia(dia: date) -> str | None:
