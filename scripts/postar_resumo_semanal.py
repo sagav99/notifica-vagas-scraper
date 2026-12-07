@@ -134,12 +134,14 @@ def main() -> int:
                 url_story = hospedar_imagem(caminho, f"story-{tipo}-{dia}.png")
             story_id = publicar_story_no_instagram(url_story)
             print(f"Publicado (story): media {story_id}")
-            conn.execute("update public.posts_resumo_instagram set ig_story_id = %s, story_erro = null, story_em = now() where dia = %s and tipo = %s", (story_id, dia, tipo))
-            conn.commit()
+            with conectar() as conn_story:  # a conexão do `with` acima já fechou (07/12: story saiu mas não foi registrado)
+                conn_story.execute("update public.posts_resumo_instagram set ig_story_id = %s, story_erro = null, story_em = now() where dia = %s and tipo = %s", (story_id, dia, tipo))
+                conn_story.commit()
         except Exception as erro:  # noqa: BLE001
             try:
-                conn.execute("update public.posts_resumo_instagram set story_erro = %s, story_em = now() where dia = %s and tipo = %s", (str(erro)[:500], dia, tipo))
-                conn.commit()
+                with conectar() as conn_story:
+                    conn_story.execute("update public.posts_resumo_instagram set story_erro = %s, story_em = now() where dia = %s and tipo = %s", (str(erro)[:500], dia, tipo))
+                    conn_story.commit()
             except Exception:  # noqa: BLE001
                 pass
             print(f"ERRO ao publicar o Story (o post do feed já saiu): {erro}", file=sys.stderr)

@@ -78,9 +78,19 @@ def hospedar_imagem(png: Path, nome: str) -> str:
     existente = requests.get(url, headers=_gh_headers(), params={"ref": BRANCH_IMAGENS}, timeout=TIMEOUT)
     if existente.status_code == 200:
         corpo["sha"] = existente.json()["sha"]
-    resposta = requests.put(url, headers=_gh_headers(), json=corpo, timeout=TIMEOUT)
-    if resposta.status_code not in (200, 201):
-        raise ErroPublicacao(f"Falha ao hospedar imagem ({resposta.status_code}): {resposta.text[:200]}")
+    for tentativa in range(4):  # a API do GitHub devolve 5xx passageiro (07/12: 500 vazio derrubou o post das 12h)
+        try:
+            resposta = requests.put(url, headers=_gh_headers(), json=corpo, timeout=TIMEOUT)
+        except requests.RequestException as erro:
+            if tentativa == 3:
+                raise ErroPublicacao(f"Falha ao hospedar imagem (rede): {erro}") from erro
+            time.sleep(5 * (tentativa + 1))
+            continue
+        if resposta.status_code in (200, 201):
+            break
+        if resposta.status_code < 500 and resposta.status_code != 429 or tentativa == 3:
+            raise ErroPublicacao(f"Falha ao hospedar imagem ({resposta.status_code}): {resposta.text[:200]}")
+        time.sleep(5 * (tentativa + 1))
     return f"https://raw.githubusercontent.com/{repo}/{BRANCH_IMAGENS}/{nome}"
 
 
