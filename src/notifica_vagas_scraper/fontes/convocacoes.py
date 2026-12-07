@@ -235,17 +235,22 @@ def entidade_eh_do_municipio(entidade: str, municipio: str) -> bool:
 
 
 def _buscar_sigpub(sessao: requests.Session, uf: str, termo: str, inicio: date, fim: date, pagina: int) -> str:
-    resposta = sessao.get(
-        f"https://www.diariomunicipal.com.br/{SLUG_POR_UF[uf]}/pesquisar",
-        params={
-            "busca_avancada[texto]": termo,
-            "busca_avancada[dataInicio]": inicio.strftime("%Y-%m-%d"),
-            "busca_avancada[dataFim]": fim.strftime("%Y-%m-%d"),
-            "busca_avancada[pagina]": str(pagina),
-        },
-        headers={"User-Agent": USER_AGENT},
-        timeout=45,
-    )
+    for tentativa in range(3):  # 06/12: o diário devolve 429 (Too Many Requests) quando a varredura é longa; espera e tenta de novo antes de desistir
+        resposta = sessao.get(
+            f"https://www.diariomunicipal.com.br/{SLUG_POR_UF[uf]}/pesquisar",
+            params={
+                "busca_avancada[texto]": termo,
+                "busca_avancada[dataInicio]": inicio.strftime("%Y-%m-%d"),
+                "busca_avancada[dataFim]": fim.strftime("%Y-%m-%d"),
+                "busca_avancada[pagina]": str(pagina),
+            },
+            headers={"User-Agent": USER_AGENT},
+            timeout=45,
+        )
+        if resposta.status_code not in (429, 503) or tentativa == 2:
+            break
+        espera = resposta.headers.get("Retry-After", "")
+        time.sleep(min(int(espera) if espera.isdigit() else 30 * (3 ** tentativa), 180))
     resposta.raise_for_status()
     return resposta.text
 
@@ -409,7 +414,13 @@ def processar_sigpub(
     for dia in dias:
         if esgotado():  # orçamento de tempo acabou: o que não foi lido fica sem 'visto' e entra na próxima rodada
             break
-        cartoes_dia = varrer_dia_sigpub(sessao, uf, dia, pausa=pausa)
+        try:
+            cartoes_dia = varrer_dia_sigpub(sessao, uf, dia, pausa=pausa)
+        except requests.HTTPError as erro:
+            if erro.response is not None and erro.response.status_code in (429, 503):  # 06/12: diário limitando; para esta UF sem derrubar a rodada (o que não foi lido fica sem 'visto')
+                print(f"  {uf}: diário limitou as requisições ({erro.response.status_code}) em {dia:%d/%m}; o restante entra na próxima rodada.")
+                return achados, lidas, (cartoes_total if cartoes_total else -2)
+            raise
         cartoes_total += len(cartoes_dia)
         for c in cartoes_dia:
             chave = f"sigpub-{uf.lower()}:{c.codigo}"

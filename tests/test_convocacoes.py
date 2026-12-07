@@ -374,3 +374,17 @@ def test_google_por_nome_exige_nome_completo_e_sinal_de_convocacao():
     achados = conv.achados_google_nome(ac, resposta)
     assert [a.url for a in achados] == ["https://diario.exemplo.gov.br/x"]
     assert achados[0].tipo == "nome"
+
+
+def test_diario_limitando_429_para_a_uf_sem_derrubar_a_rodada(monkeypatch):
+    import requests
+    chamadas = []
+
+    class Sessao:
+        def get(self, *a, **k):
+            chamadas.append(1)
+            return SimpleNamespace(status_code=429, headers={"Retry-After": "0"}, text="", raise_for_status=lambda: (_ for _ in ()).throw(requests.HTTPError("429", response=SimpleNamespace(status_code=429))))
+
+    monkeypatch.setattr(conv.time, "sleep", lambda s: None)
+    achados, lidas, cartoes = conv.processar_sigpub(Sessao(), "MG", [date(2026, 12, 4)], [], set(), ao_texto=lambda d: None)
+    assert (achados, lidas, cartoes) == ([], 0, -2) and len(chamadas) == 3

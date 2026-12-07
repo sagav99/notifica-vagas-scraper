@@ -188,7 +188,7 @@ def coletar(acompanhamentos, dias: int, ufs: set[str], vistos: set[str], ao_ler=
         except requests.RequestException as erro:
             print(f"  cobertura {uf}: {erro}")
         novos, lidas, cartoes = conv.processar_sigpub(sessao, uf, lista_dias, acompanhamentos, vistos, pausa=pausa, ao_ler=ao_ler, esgotado=esgotado, ao_texto=ao_texto)
-        print(f"{uf}: {cartoes} publicação(ões) na varredura, {lidas} nova(s) lida(s), {len(novos)} achado(s).")
+        print(f"{uf}: {cartoes if cartoes >= 0 else 'varredura interrompida (diário limitou)'} publicação(ões) na varredura, {lidas} nova(s) lida(s), {len(novos)} achado(s).")
         # Dia útil sem NENHUMA publicação de convocação num diário desse porte = diário quebrou/mudou: falhar alto.
         if cartoes == 0 and any(d.weekday() < 5 for d in lista_dias[-2:]) and uf in ("MG", "PR", "RS"):
             raise RuntimeError(f"{uf}: varredura do diário devolveu 0 publicações em dia útil (HTML do SIGPub mudou ou diário fora do ar?)")
