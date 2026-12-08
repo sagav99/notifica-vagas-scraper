@@ -1,15 +1,18 @@
 """Publica no Instagram um carrossel já pronto (slide-N.png + legenda.txt), sem vaga e sem gravar em `posts_instagram`.
 
-Uso (workflow postar-pasta-instagram.yml): python scripts/postar_pasta_instagram.py <pasta> [--dry-run]
+Uso (workflow postar-pasta-instagram.yml): python scripts/postar_pasta_instagram.py <pasta> [--dry-run] [--so-story]
+--so-story: publica só o Story (slide 1 em 9:16), sem refazer o carrossel (post que já saiu no feed).
 Serve para posts que não são de uma vaga (ex.: carrossel do resumo semanal de sábado/domingo).
 """
 
 from __future__ import annotations
 
 import sys
+import tempfile
 from pathlib import Path
 
-from notifica_vagas_scraper.instagram.publicar import hospedar_imagem, publicar_carrossel_no_instagram
+from notifica_vagas_scraper.instagram.publicar import hospedar_imagem, publicar_carrossel_no_instagram, publicar_story_no_instagram
+from notifica_vagas_scraper.instagram.story import montar_story
 
 
 def main() -> int:
@@ -26,6 +29,13 @@ def main() -> int:
     print(f"{len(pngs)} slides em {pasta}")
     if "--dry-run" in sys.argv:
         print(legenda)
+        return 0
+    if "--so-story" in sys.argv:
+        with tempfile.TemporaryDirectory() as tmp:
+            caminho = Path(tmp) / "story.png"
+            caminho.write_bytes(montar_story(pngs[0].read_bytes()))
+            url = hospedar_imagem(caminho, f"story-{pasta.name}.png")
+        print(f"Publicado (story): media {publicar_story_no_instagram(url)}")
         return 0
     urls = [hospedar_imagem(png, f"{pasta.name}-{i}.png") for i, png in enumerate(pngs, start=1)]
     print(f"Publicado (carrossel): media {publicar_carrossel_no_instagram(urls, legenda)}")

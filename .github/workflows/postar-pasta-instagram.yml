@@ -13,6 +13,10 @@ on:
         description: "Só conferir a pasta (não publica)"
         type: boolean
         default: true
+      so_story:
+        description: "Publicar só o Story (slide 1 em 9:16), sem refazer o carrossel"
+        type: boolean
+        default: false
 
 permissions:
   contents: write # sobe os PNGs na branch instagram-cards
@@ -35,9 +39,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PASTA: ${{ inputs.pasta }}
           DRY_RUN: ${{ inputs.dry_run }}
+          SO_STORY: ${{ inputs.so_story }}
         run: |
+          EXTRA=""
+          if [ "$SO_STORY" = "true" ]; then EXTRA="--so-story"; fi
           if [ "$DRY_RUN" = "true" ]; then
-            python scripts/postar_pasta_instagram.py "$PASTA" --dry-run
+            python scripts/postar_pasta_instagram.py "$PASTA" --dry-run $EXTRA
           else
-            python scripts/postar_pasta_instagram.py "$PASTA"
+            python scripts/postar_pasta_instagram.py "$PASTA" $EXTRA
           fi
