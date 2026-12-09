@@ -1,6 +1,6 @@
 """Publica no Instagram um carrossel já pronto (slide-N.png + legenda.txt), sem vaga e sem gravar em `posts_instagram`.
 
-Uso (workflow postar-pasta-instagram.yml): python scripts/postar_pasta_instagram.py <pasta> [--dry-run] [--so-story]
+Uso (workflow postar-pasta-instagram.yml): python scripts/postar_pasta_instagram.py <pasta> [--dry-run] [--so-story] [--sem-story]
 --so-story: publica só o Story (slide 1 em 9:16), sem refazer o carrossel (post que já saiu no feed).
 Serve para posts que não são de uma vaga (ex.: carrossel do resumo semanal de sábado/domingo).
 """
@@ -39,6 +39,15 @@ def main() -> int:
         return 0
     urls = [hospedar_imagem(png, f"{pasta.name}-{i}.png") for i, png in enumerate(pngs, start=1)]
     print(f"Publicado (carrossel): media {publicar_carrossel_no_instagram(urls, legenda)}")
+    if "--sem-story" not in sys.argv:  # usuário, 2026-12-09: todo post vai também para o Story (capa em 9:16); falha aqui nunca desfaz o post do feed
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                caminho = Path(tmp) / "story.png"
+                caminho.write_bytes(montar_story(pngs[0].read_bytes()))
+                url = hospedar_imagem(caminho, f"story-{pasta.name}.png")
+            print(f"Publicado (story): media {publicar_story_no_instagram(url)}")
+        except Exception as e:  # noqa: BLE001
+            print(f"AVISO: o post saiu, mas o Story falhou: {e}")
     return 0
 
 
