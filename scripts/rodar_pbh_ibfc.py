@@ -20,6 +20,7 @@ Requer DATABASE_URL e GEMINI_API_KEY no ambiente.
 from __future__ import annotations
 
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
@@ -111,13 +112,23 @@ def processar_processo(conn, fonte_id: str, codigo_ibge: int, item: pbh_ibfc.Ite
 
 
 def main() -> None:
-    resposta = requests.get(
-        pbh_ibfc.URL_LISTAGEM,
-        params=pbh_ibfc.PARAMS_LISTAGEM,
-        headers={"User-Agent": USER_AGENT},
-        timeout=20,
-    )
-    resposta.raise_for_status()
+    # a PBH às vezes demora mais de 20 s a partir do runner do GitHub (09/12
+    # derrubou a execução inteira): 3 tentativas antes de desistir
+    for tentativa in range(3):
+        try:
+            resposta = requests.get(
+                pbh_ibfc.URL_LISTAGEM,
+                params=pbh_ibfc.PARAMS_LISTAGEM,
+                headers={"User-Agent": USER_AGENT},
+                timeout=45,
+            )
+            resposta.raise_for_status()
+            break
+        except (requests.Timeout, requests.ConnectionError) as exc:
+            if tentativa == 2:
+                raise
+            print(f"  aviso: PBH não respondeu ({exc.__class__.__name__}); tentando de novo...")
+            time.sleep(15)
     itens = pbh_ibfc.listar_processos(resposta.text)
     processaveis = _processos_externos(itens)
 
