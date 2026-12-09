@@ -27,6 +27,7 @@ from notifica_vagas_scraper.instagram.story import montar_story
 
 SLIDES_ESPERADOS = 7  # abertura/fechamento; o post diário da vaga (tipo "vaga") tem 4
 SLIDES_POR_TIPO = {"abertura": 7, "fechamento": 7, "vaga": 6}
+SLIDES_ACEITOS = {"vaga": {5, 6}}  # vaga do dia: 6 com "Comente VAGA", 5 sem ele (usuário, 2026-12-09)
 
 
 def tipo_do_dia(dia: date) -> str | None:
@@ -93,7 +94,7 @@ def main() -> int:
         arquivos = {nome: bytes(dados) for nome, dados in conn.execute(
             "select nome, conteudo from public.posts_resumo_instagram_slides where dia = %s and tipo = %s", (dia, tipo)).fetchall()}
         slides = sorted(n for n in arquivos if n.startswith("slide-") and n.endswith(".png"))
-        if len(slides) != SLIDES_POR_TIPO[tipo] or "legenda.txt" not in arquivos:
+        if len(slides) not in SLIDES_ACEITOS.get(tipo, {SLIDES_POR_TIPO[tipo]}) or "legenda.txt" not in arquivos:
             msg = f"Faltam os slides do post de {tipo} de {dia}: achei {len(slides)} de {SLIDES_POR_TIPO[tipo]} e legenda={'legenda.txt' in arquivos}. O workflow 'gerar slides' do site rodou?"
             print(msg, file=sys.stderr)
             if not a.dry_run:
