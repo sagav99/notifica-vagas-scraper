@@ -33,7 +33,8 @@ def main() -> int:
     if "--so-story" in sys.argv:
         with tempfile.TemporaryDirectory() as tmp:
             caminho = Path(tmp) / "story.png"
-            caminho.write_bytes(montar_story(pngs[0].read_bytes()))
+            pronto = pasta / "story.png"  # imagem já em 1080x1920: vai como está, sem a moldura borrada
+            caminho.write_bytes(pronto.read_bytes() if pronto.exists() else montar_story(pngs[0].read_bytes()))
             url = hospedar_imagem(caminho, f"story-{pasta.name}.png")
         print(f"Publicado (story): media {publicar_story_no_instagram(url)}")
         return 0
