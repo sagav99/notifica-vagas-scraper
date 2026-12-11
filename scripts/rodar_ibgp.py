@@ -45,6 +45,7 @@ Requer DATABASE_URL e GEMINI_API_KEY no ambiente.
 from __future__ import annotations
 
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
@@ -185,8 +186,21 @@ def main() -> None:
     )
     resposta.raise_for_status()
     itens = ibgp.listar_concursos(resposta.json())
-
     print(f"{len(itens)} concurso(s) com inscrição aberta na IBGP.")
+
+    # "Em breve" (decisão do usuário, 2026-12-11: o site mostra "abre em dd/mm" e o concorrente lista quem abre em semanas):
+    # entra o concurso cujas inscrições começam em até 45 dias. Antes só entrava quando a inscrição abria, e vagas de médico
+    # como a de Santa Rita de Jacutinga (abre 22/12) ficavam semanas invisíveis.
+    try:
+        prox = requests.get(f"{ibgp.BASE_URL}/rest/concurso/proximasInscricoes", headers={"User-Agent": USER_AGENT}, timeout=20)
+        prox.raise_for_status()
+        ja = {i.concurso_id for i in itens}
+        limite = datetime.now() + timedelta(days=45)
+        em_breve = [i for i in ibgp.listar_concursos(prox.json()) if i.concurso_id not in ja and i.inicio_inscricao and i.inicio_inscricao <= limite]
+        print(f"{len(em_breve)} concurso(s) da IBGP abrem em até 45 dias.")
+        itens += em_breve
+    except Exception as exc:  # a lista de "em breve" nunca derruba a de abertos
+        print(f"AVISO: não consegui ler proximasInscricoes: {exc}")
 
     conn = db.conectar()
     try:
