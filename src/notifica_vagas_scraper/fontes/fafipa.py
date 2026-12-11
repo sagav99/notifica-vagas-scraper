@@ -45,6 +45,7 @@ class Concurso:
     uf: str | None
     cargos: list[CargoVaga]
     url_edital: str | None
+    situacao: str | None = None
 
 
 def listar_concursos(html_home: str, base: str = BASE) -> dict[int, str]:
@@ -72,6 +73,7 @@ def interpretar_pagina(html: str, concurso_id: int, url: str) -> Concurso:
     ed = re.search(r"Edital nº\s*([\d./]+)", texto)
     tipo = campo("Tipo", "Inscrições")
     insc = re.search(rf"Inscrições\s+{_RE_DATA}\s+a\s+{_RE_DATA}", texto)
+    sit = campo("Situação", "Local")
     local = re.search(r"Local\s+(.+?)\s*·\s*([A-Z]{2})\b", texto)
     cargos: list[CargoVaga] = []
     painel = soup.find("div", attrs={"data-aba": "cargos"})
@@ -91,4 +93,4 @@ def interpretar_pagina(html: str, concurso_id: int, url: str) -> Concurso:
         pdf = urljoin(url, a["href"]) if a else None
     return Concurso(concurso_id, url, titulo, orgao, ed.group(1) if ed else None, tipo,
                     _data(insc.group(1)) if insc else None, _data(insc.group(2)) if insc else None,
-                    local.group(1).strip() if local else None, local.group(2) if local else None, cargos, pdf)
+                    local.group(1).strip() if local else None, local.group(2) if local else None, cargos, pdf, sit)

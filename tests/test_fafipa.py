@@ -18,3 +18,8 @@ def test_pagina_de_pinhais_cargos_prazo_local_e_edital():
     medicos = [(x.cargo, x.quantidade, x.horas) for x in c.cargos if x.cargo.startswith("Médico")]
     assert medicos == [("Médico da Família (20h)", 1, 20), ("Médico da Família (40h)", 1, 40)]
     assert c.url_edital and c.url_edital.endswith(".pdf")
+
+
+def test_situacao_lida():
+    c = fafipa.interpretar_pagina((FIX / "concurso_4240.html").read_text(), 4240, "u")
+    assert c.situacao and "abertas" in c.situacao.lower()

@@ -5,6 +5,7 @@ Uso: python scripts/rodar_fafipa.py [--dry-run]   (requer DATABASE_URL)"""
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import time
 from datetime import date, datetime
@@ -43,6 +44,8 @@ def main(dry_run: bool, tenant: str = "fafipa") -> None:
     home = requests.get(url_lista, headers=UA, timeout=60).text
     ids = fafipa.listar_concursos(home, base)
     print(f"{len(ids)} concurso(s) na home.")
+    if not ids:
+        raise SystemExit(f"ERRO: nenhum concurso encontrado em {url_lista} (layout mudou?)")
     conn = db.conectar()
     try:
         fonte_id, ja = None, set()
@@ -61,6 +64,9 @@ def main(dry_run: bool, tenant: str = "fafipa") -> None:
             medicas = [x for x in c.cargos if eh_cargo_medico(x.cargo)]
             if not medicas:
                 continue
+            if c.situacao and re.search(r"suspens|cancel|anulad|revogad|homologad|finalizad|encerrad", c.situacao, re.I):
+                print(f"  {cid} {c.titulo}: situação '{c.situacao}', pulando")
+                continue
             if not (c.municipio and c.uf and c.inscricoes_fim and c.url_edital):
                 print(f"  {cid} {c.titulo}: faltam município/UF/prazo/edital, pulando")
                 continue
@@ -72,7 +78,7 @@ def main(dry_run: bool, tenant: str = "fafipa") -> None:
                 print(f"  {cid}: município '{c.municipio}/{c.uf}' não achado no IBGE, pulando")
                 continue
             print(f"  {cid} {c.titulo}: {len(medicas)} cargo(s) médico(s), inscrições até {c.inscricoes_fim}")
-            if not dry_run:
+            if not dry_run and db.buscar_codigo_ibge_local(conn, c.municipio, c.uf) is None:   # não sobrescreve o nome do IBGE
                 db.upsert_municipio(conn, codigo_ibge=codigo, nome=c.municipio, uf=c.uf)
             for x in medicas:
                 ident = f"{tenant}-{cid}-{x.cargo}"

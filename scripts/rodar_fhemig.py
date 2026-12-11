@@ -51,9 +51,14 @@ def identificador(reg: fhemig.Regulamento, c: fhemig.CargoMedico) -> str:
 
 def main(dry_run: bool) -> None:
     hoje = hoje_brasilia()
-    html = requests.get(fhemig.URL_LISTAGEM, headers={"User-Agent": USER_AGENT}, timeout=60).text
-    regs = fhemig.listar_regulamentos(html)
+    regs: dict[str, str] = {}
+    for ano in (hoje.year, hoje.year - 1):   # a página muda de URL a cada ano (editais-2026, editais-2027…)
+        r = requests.get(fhemig.url_listagem(ano), headers={"User-Agent": USER_AGENT}, timeout=60)
+        if r.ok:
+            regs.update(fhemig.listar_regulamentos(r.text))
     print(f"{len(regs)} regulamento(s) na página.")
+    if not regs:   # zero regulamentos = página mudou ou respondeu vazio: falha visível, nunca "Ok" calado
+        raise SystemExit("ERRO: nenhum regulamento encontrado na página da FHEMIG (layout/URL mudou?)")
     conn = db.conectar()
     try:
         fonte_id = None
@@ -81,7 +86,7 @@ def main(dry_run: bool) -> None:
                 print(f"  regulamento {numero}: município '{reg.municipio}/MG' não encontrado no IBGE, pulando")
                 continue
             print(f"  regulamento {numero} ({reg.unidade}) — {reg.municipio}: {len(reg.cargos)} cargo(s) médico(s), inscrições {reg.inscricoes_inicio} a {reg.inscricoes_fim}")
-            if not dry_run:
+            if not dry_run and db.buscar_codigo_ibge_local(conn, reg.municipio, "MG") is None:   # não sobrescreve o nome do IBGE com a grafia do PDF
                 db.upsert_municipio(conn, codigo_ibge=codigo, nome=reg.municipio, uf="MG")
             for c in reg.cargos:
                 if not eh_cargo_medico(c.cargo):
@@ -101,7 +106,7 @@ def main(dry_run: bool) -> None:
                         tipo_oportunidade="processo_seletivo_temporario", numero_edital=f"FHEMIG {reg.edital}" if reg.edital else None,
                         data_publicacao=None, inscricoes_inicio=reg.inscricoes_inicio, inscricoes_fim=reg.inscricoes_fim, status="aberta",
                         resumo=f"Processo Seletivo Simplificado FHEMIG {reg.edital or numero} — {c.cargo} ({c.nivel}, {c.horas}h semanais)"
-                        + (f", {c.quantidade} vaga(s) + cadastro de reserva." if c.quantidade else ", cadastro de reserva."),
+                        + (f", {c.quantidade} vaga(s) (conforme o quadro do edital)." if c.quantidade else ", cadastro de reserva."),
                         url_evidencia=url, tipo_documento="pdf", texto_extraido=None, numero_vagas=c.quantidade,
                         carga_horaria=f"{c.horas}h semanais", banca_organizadora="FHEMIG (própria)", exige_curriculo=True,
                     )

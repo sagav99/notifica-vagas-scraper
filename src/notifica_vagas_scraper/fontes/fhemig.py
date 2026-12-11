@@ -15,10 +15,14 @@ from decimal import Decimal
 from urllib.parse import quote, urljoin
 
 BASE = "https://www.fhemig.mg.gov.br"
-URL_LISTAGEM = f"{BASE}/como-ingressar-na-fhemig/selecao-simplificada/editais-2026"
+def url_listagem(ano: int) -> str:
+    return f"{BASE}/como-ingressar-na-fhemig/selecao-simplificada/editais-{ano}"
+
+
+URL_LISTAGEM = url_listagem(2026)
 ORGAO = "Fundação Hospitalar do Estado de Minas Gerais (FHEMIG)"
 
-_RE_LINK = re.compile(r'href="([^"]*?/files/\d+/Regulamento-(\d+)/\d+/Regulamento-n[^"]*?/2026[^"]*?\.pdf)"', re.I)
+_RE_LINK = re.compile(r'href="([^"]*?/files/\d+/Regulamento-(\d+)/\d+/Regulamento-n[^"]*?/20\d\d[^"]*?\.pdf)"', re.I)
 _RE_CARGO = re.compile(
     # "MED I / A 24hs Médico Generalista 04 + cadastro de reserva" | "... 02 vagas" | "... 02" | "... cadastro de reserva" (só reserva)
     r"(MED\s+[IVX]+)\s*/\s*A\s*(\d+)\s*h[sS]?\s+(M[ée]dic[oa][^\d]*?)\s+(?:(\d+)(?:\s*\+\s*cadastro\s+de\s+reserva|\s+vagas?)?|cadastro\s+de\s+reserva)(?=\s+(?:MED|AGAS|[A-Z]{2,5}\s+[IVX]+)\b|\s+\d+\.|\s*$)",
@@ -26,6 +30,7 @@ _RE_CARGO = re.compile(
 )
 _RE_VENC = re.compile(r"(MED\s+[IVX]+)\s*/\s*(\d+)\s*h[sS]?\s*/\s*semanais\s*[–-]\s*R\$\s*([\d.]+,\d{2})", re.I)
 _RE_PERIODO = re.compile(r"recebimento\s+das\s+inscri[çc][õo]es.{0,120}?(\d{2}/\d{2}/\d{4})\s*a\s*(\d{2}/\d{2}/\d{4})", re.I | re.S)
+_RE_RODAPE = re.compile(r"Regulamento N[º°o]?\s*\d+/\d{4}\s*-[^|]{0,120}?SEI\s*[\d./-]+\s*/\s*pg\.\s*\d+", re.I)
 _RE_LOCAL = re.compile(r"Localidade:\s*([^/\n]+?)\s*/\s*Minas Gerais", re.I)
 _RE_EDITAL = re.compile(r"EDITAL\s+FHEMIG\s+(\d+/\d{4})", re.I)
 _RE_UNIDADE = re.compile(r"REGULAMENTO PARA PROCESSO SELETIVO SIMPLIFICADO\s+(.{3,160}?)\s+Localidade:", re.I | re.S)
@@ -71,6 +76,7 @@ def _dinheiro(txt: str) -> Decimal:
 def interpretar(texto_pdf: str, numero: str) -> Regulamento | None:
     """None se não for PSS com cargo médico ou se faltar município/período (nunca chuta)."""
     t = re.sub(r"\s+", " ", texto_pdf)
+    t = _RE_RODAPE.sub(" ", t)   # "Regulamento N° 198/2026 - CHB - MED (…) SEI … / pg. 2" cai no meio da tabela quando ela cruza páginas
     local = _RE_LOCAL.search(t)
     periodo = _RE_PERIODO.search(t)
     if not local or not periodo:

@@ -59,3 +59,18 @@ def test_cargo_so_com_vagas_imediatas_sem_cadastro_de_reserva():
     r = fhemig.interpretar(txt, "9")
     assert r is not None
     assert [(c.cargo, c.quantidade) for c in r.cargos] == [("Médico Generalista", 2), ("Médico Clínico", 1), ("Médico Geriatra", None)]
+
+
+def test_rodape_de_pagina_no_meio_da_tabela_nao_perde_cargo():
+    txt = ("Localidade: Sabará / Minas Gerais Período para recebimento das inscrições 14/12/2026 a 18/12/2026 "
+           "MED I / A 24h Médico Generalista 04 + cadastro de reserva "
+           "Regulamento N° 198/2026 - CHB - MED (153544761) SEI 2270.01.0078438/2026-82 / pg. 2 "
+           "MED III / A 12h Médico Clínico 01 + cadastro de reserva 3. DAS ETAPAS "
+           "MED I/ 24h / semanais – R$ 4.806,16 MED III/ 12h / semanais – R$ 3.635,74")
+    r = fhemig.interpretar(txt, "7")
+    assert r is not None and [c.cargo for c in r.cargos] == ["Médico Generalista", "Médico Clínico"]
+
+
+def test_listar_regulamentos_aceita_outro_ano():
+    html = '<a href="/files/9/Regulamento-5/1/Regulamento-nº-5/2027---X.pdf">r</a>'
+    assert list(fhemig.listar_regulamentos(html)) == ["5"]
