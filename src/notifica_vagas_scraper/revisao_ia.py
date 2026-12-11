@@ -226,7 +226,16 @@ Geral", "Cardiologista") não é indício de residência/fellowship por si só \
 (achado real, 2026-09-19: "Médico - Medicina de Emergência" foi rejeitada \
 citando "Residência Médica" por engano — motivo de um caso completamente \
 diferente que vazou pra esta vaga; Medicina de Emergência é especialidade \
-normal na rede pública, não residência). Não confunda com pós-graduação \
+normal na rede pública, não residência). EXIGIR residência médica, RQE ou título de especialista COMO REQUISITO \
+de um cargo remunerado NÃO é programa de residência: "Médico Especialista \
+em Cardiologia" num processo seletivo com salário e contratação (CLT, \
+estatutário, temporário) cujo requisito é "residência médica em \
+Cardiologia" é vaga de emprego válida, mesmo exigindo residência (decisão \
+do usuário; achado real, 2026-12-10: 9 vagas de especialista da Secretaria \
+de Estado da Saúde de SC, R$ 10.581, rejeitadas por engano como \
+"exige Residência Médica"). Só rejeite por residência quando a PRÓPRIA \
+vaga FOR o programa de treinamento (bolsa, R1/R2/R3, "programa de \
+residência médica" como curso, ensino em serviço). Não confunda com pós-graduação \
 genérica de outra área nem com cargo efetivo que simplesmente exige \
 alguma especialização como pré-requisito (isso continua vaga de emprego \
 normal, não rejeite só por a palavra "especialização" aparecer). Ausência \
