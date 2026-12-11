@@ -452,3 +452,19 @@ def escolher_edital_sul(documentos: list[Documento]) -> Documento | None:
     if t3:
         return mais_antigo(t3)
     return escolher_edital(documentos)
+
+
+def extrair_periodo_inscricoes(html: str) -> tuple[date | None, date | None]:
+    """Lê "Período de inscrições: 04 a 30/12/2026" (ou "04/12/2026 a 30/12/2026") da página de detalhe — usado quando a
+    listagem do tenant não traz as datas (ex.: RM Concursos)."""
+    texto = re.sub(r"\s+", " ", BeautifulSoup(html, "html.parser").get_text(" ", strip=True))
+    m = re.search(r"Per[ií]odo de inscri[çc][õo]es:?\s*(\d{1,2})(?:/(\d{1,2})(?:/(\d{4}))?)?\s*a\s*(\d{1,2})/(\d{1,2})/(\d{4})", texto, re.I)
+    if not m:
+        return None, None
+    d1, m1, a1, d2, m2, a2 = m.groups()
+    try:
+        fim = date(int(a2), int(m2), int(d2))
+        inicio = date(int(a1 or a2), int(m1 or m2), int(d1))
+    except ValueError:
+        return None, None
+    return inicio, fim

@@ -106,6 +106,10 @@ def processar_processo(
 
     html = _baixar(item.url)
     time.sleep(PAUSA_ENTRE_REQUISICOES)
+    if item.inscricoes_fim is None:  # listagem sem datas (RM Concursos): lê o período na página de detalhe
+        ini, fim = proseleta.extrair_periodo_inscricoes(html)
+        if fim is not None:
+            item.inscricoes_inicio, item.inscricoes_fim = ini, fim
     tabela = proseleta.listar_vagas_tabela(html)
     medicas = [v for v in tabela if eh_cargo_medico(v.cargo)]
     print(f"  {len(tabela)} cargo(s) na tabela, {len(medicas)} médico(s)")
