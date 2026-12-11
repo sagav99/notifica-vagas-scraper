@@ -140,6 +140,7 @@ TENANTS: dict[str, Tenant] = {
     "fafipa": Tenant("fafipa", "Fundação FAFIPA", "https://fafipa.selecao.net.br", 281, "generico", "PR", "FAFIPA"),
     "abcp": Tenant("abcp", "ABCP Concursos", "https://abcp.selecao.net.br", 567, "generico", None, "ABCP"),
     "rmconcursos": Tenant("rmconcursos", "RM Concursos (Efetiva)", "https://efetiva.rmconcursos.com", 808, "generico", None, "RM Concursos"),
+    "avancasp": Tenant("avancasp", "AvançaSP (selecao.net.br)", "https://avancasp.selecao.net.br", 0, "generico", "SP", "AvançaSP"),
     "ipell": Tenant("ipell", "IPELL Concursos", "https://www.ipell.com.br", 722, "generico", "SP", "IPELL"),
     "institutodom": Tenant("institutodom", "Instituto DOM", "https://www.institutodom.com", 828, "generico", None, "Instituto DOM"),
 }
