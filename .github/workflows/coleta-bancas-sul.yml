@@ -1,4 +1,4 @@
-name: Coleta bancas do Sul (ProSeleta FURB/Objetiva/Univali + ACT Legalle/Tupy)
+name: Coleta bancas do Sul e fontes novas (ProSeleta, ACT, FAFIPA/Fucap, FHEMIG)
 
 # Pedido do usuário (2026-10-27): fonte própria para as bancas do Sul que mais
 # trazem vaga (triagem em docs/triagem_bancas_sul_2026-10-27.md no repo do
@@ -6,6 +6,12 @@ name: Coleta bancas do Sul (ProSeleta FURB/Objetiva/Univali + ACT Legalle/Tupy)
 # (a revisão automática das vagas novas segue o fluxo normal e já tem trava).
 # Por isso fica fora do grupo `gemini-pesado`. Dias úteis, 20h UTC (1h antes
 # da coleta diária de 21h UTC).
+#
+# 2026-12-11 (usuário: "pode agendar tudo"): entram as fontes criadas na noite
+# do site unificado — tenants ProSeleta avancasp/abcp/rmconcursos/ipell/
+# institutodom, FAFIPA e Instituto Fucap (rodar_fafipa.py) e FHEMIG (PSS em
+# PDF). Continua ZERO Gemini/Serper; FAFIPA grava salário nulo até a
+# completude ler o edital.
 
 on:
   schedule:
@@ -15,7 +21,7 @@ on:
 jobs:
   coletar-sul:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -27,14 +33,14 @@ jobs:
         run: pip install -e ".[dev]"
 
       - name: Rodar testes
-        run: pytest tests/test_proseleta_sul.py tests/test_act_sistemas.py
+        run: pytest tests/test_proseleta_sul.py tests/test_act_sistemas.py tests/test_fhemig.py tests/test_fafipa.py
 
-      - name: ProSeleta Sul (FURB, Objetiva, Univali)
+      - name: ProSeleta (FURB, Objetiva, Univali, AvançaSP, ABCP, RM, IPELL, DOM)
         if: always()
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
-          for t in furb objetiva univali; do
+          for t in furb objetiva univali avancasp abcp rmconcursos ipell institutodom; do
             python scripts/rodar_proseleta_sul.py --tenant "$t" || echo "tenant $t falhou"
           done
 
@@ -43,3 +49,18 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python scripts/rodar_act_sistemas.py
+
+      - name: FAFIPA e Instituto Fucap
+        if: always()
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          for t in fafipa fucap; do
+            python scripts/rodar_fafipa.py --tenant "$t" || echo "tenant $t falhou"
+          done
+
+      - name: FHEMIG (processos seletivos MG)
+        if: always()
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python scripts/rodar_fhemig.py
