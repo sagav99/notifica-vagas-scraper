@@ -125,7 +125,7 @@ class Tenant:
     nome_fonte: str
     base_url: str
     tenant_id: int
-    formato_titulo: str  # "objetiva" | "furb" | "univali"
+    formato_titulo: str  # "objetiva" | "furb" | "univali" | "generico"
     uf_padrao: str | None
     banca: str
 
@@ -136,6 +136,12 @@ TENANTS: dict[str, Tenant] = {
         "objetiva", "Objetiva Concursos", "https://concursos.objetivas.com.br", 361, "objetiva", None, "Objetiva Concursos"
     ),
     "univali": Tenant("univali", "Univali Seleção", "https://univali.selecao.net.br", 730, "univali", "SC", "Univali"),
+    # 2026-12-11: bancas que o concorrente (MNI) cobre e nós não; mesma plataforma, título livre ("Tipo - NNN/AAAA - ÓRGÃO[ - UF]").
+    "fafipa": Tenant("fafipa", "Fundação FAFIPA", "https://fafipa.selecao.net.br", 281, "generico", "PR", "FAFIPA"),
+    "abcp": Tenant("abcp", "ABCP Concursos", "https://abcp.selecao.net.br", 567, "generico", None, "ABCP"),
+    "rmconcursos": Tenant("rmconcursos", "RM Concursos (Efetiva)", "https://efetiva.rmconcursos.com", 808, "generico", None, "RM Concursos"),
+    "ipell": Tenant("ipell", "IPELL Concursos", "https://www.ipell.com.br", 722, "generico", "SP", "IPELL"),
+    "institutodom": Tenant("institutodom", "Instituto DOM", "https://www.institutodom.com", 828, "generico", None, "Instituto DOM"),
 }
 
 #: listagens a ler por tenant: "abertos" + "em andamento" (esta última traz
@@ -224,6 +230,20 @@ def extrair_municipio_uf_orgao(titulo: str, tenant: Tenant) -> tuple[str | None,
             orgao = f"{segmento} - {municipio}" if " - " in bruto else segmento
         return municipio, uf, orgao
 
+    if tenant.formato_titulo == "generico":
+        # "<Tipo> [nº] NNN/AAAA - <ÓRGÃO>[ - UF|/UF]": a UF vem do fim do título (ou do padrão do tenant); só prefeitura vira município.
+        resto = re.sub(r"^.*?\d{1,4}\s*/\s*\d{4}\s*-\s*", "", titulo)
+        m_uf = re.search(r"\s*[-/]\s*([A-Za-z]{2})\s*$", resto)
+        uf = m_uf.group(1).upper() if m_uf else tenant.uf_padrao
+        if m_uf:
+            resto = resto[: m_uf.start()]
+        resto = resto.strip(" -")
+        m_prefeitura = re.match(r"^(?:Prefeitura|Munic[ií]pio)(?:\s+Municipal)?(?:\s+da\s+Est[âa]ncia\s+[A-Za-zÀ-ú]+)?(?:\s+(?:de|do|da|DE|DO|DA))?\s+(.+)$", resto, re.I)
+        if not m_prefeitura:
+            return None, uf, resto or None
+        municipio = _title_case_municipio(re.sub(r"\s*/\s*[A-Za-z]{2}$", "", m_prefeitura.group(1)).strip())
+        return municipio, uf, f"Prefeitura Municipal de {municipio}"
+
     if tenant.formato_titulo == "univali":
         match = re.search(r"Munic[ií]pio de (.+?)\s*$", titulo)
         if not match:
@@ -251,7 +271,15 @@ def listar_processos_abertos(html: str, tenant: Tenant | str, *, em_abertos: boo
         tenant = TENANTS[tenant]
     soup = BeautifulSoup(html, "html.parser")
     itens: list[ItemListagemTenant] = []
-    for link in soup.select('h3 > a[href^="/informacoes/"]'):
+    links = soup.select('h3 > a[href^="/informacoes/"]')
+    if not links:  # layout alternativo (ex.: RM Concursos): o título é um <strong> dentro do link, sem <h3>
+        vistos: set[str] = set()
+        links = []
+        for a in soup.select('div.dados a[href^="/informacoes/"]'):
+            if a.get_text(strip=True) and a["href"] not in vistos:
+                vistos.add(a["href"])
+                links.append(a)
+    for link in links:
         match_id = re.match(r"^/informacoes/(\d+)/?$", link.get("href", ""))
         if not match_id:
             continue
