@@ -37,16 +37,17 @@ def tipo_oportunidade(tipo: str | None, titulo: str) -> str | None:
     return None
 
 
-def main(dry_run: bool) -> None:
+def main(dry_run: bool, tenant: str = "fafipa") -> None:
     hoje = hoje_brasilia()
-    home = requests.get(fafipa.BASE + "/", headers=UA, timeout=60).text
-    ids = fafipa.listar_concursos(home)
+    base, url_lista, banca = fafipa.TENANTS[tenant]
+    home = requests.get(url_lista, headers=UA, timeout=60).text
+    ids = fafipa.listar_concursos(home, base)
     print(f"{len(ids)} concurso(s) na home.")
     conn = db.conectar()
     try:
         fonte_id, ja = None, set()
         if not dry_run:
-            fonte_id = db.upsert_fonte(conn, nome="Fundação FAFIPA (selecao.net.br)", url=fafipa.BASE, tipo="oficial", uf="PR")
+            fonte_id = db.upsert_fonte(conn, nome=f"{banca} (selecao.net.br)", url=base, tipo="oficial", uf="PR" if tenant == "fafipa" else "SC")
             conn.commit()
             ja = db.listar_identificadores_processados(conn, fonte_id)
         total = 0
@@ -74,7 +75,7 @@ def main(dry_run: bool) -> None:
             if not dry_run:
                 db.upsert_municipio(conn, codigo_ibge=codigo, nome=c.municipio, uf=c.uf)
             for x in medicas:
-                ident = f"fafipa-{cid}-{x.cargo}"
+                ident = f"{tenant}-{cid}-{x.cargo}"
                 if ident in ja:
                     continue
                 if dry_run:
@@ -89,7 +90,7 @@ def main(dry_run: bool) -> None:
                         inscricoes_inicio=c.inscricoes_inicio, inscricoes_fim=c.inscricoes_fim, status="aberta",
                         resumo=f"{c.titulo} — edital {c.edital}: {x.cargo}" + (f" ({x.quantidade} vaga)." if x.quantidade else " (cadastro de reserva)."),
                         url_evidencia=c.url_edital, tipo_documento="pdf", texto_extraido=None, numero_vagas=x.quantidade,
-                        carga_horaria=f"{x.horas}h semanais" if x.horas else None, banca_organizadora="Fundação FAFIPA",
+                        carga_horaria=f"{x.horas}h semanais" if x.horas else None, banca_organizadora=banca,
                     )
                 conn.commit()
                 print(f"    {x.cargo}: vaga_id={res['vaga_id']}")
@@ -103,9 +104,9 @@ def main(dry_run: bool) -> None:
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--dry-run", action="store_true"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--tenant", choices=sorted(fafipa.TENANTS), default="fafipa"); a = ap.parse_args()
     if a.dry_run:
-        main(True)
+        main(True, a.tenant)
     else:
         with db.rastrear_execucao("rodar_fafipa.py"):
-            main(False)
+            main(False, a.tenant)

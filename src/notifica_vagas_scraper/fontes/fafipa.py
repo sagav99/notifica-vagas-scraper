@@ -14,7 +14,11 @@ from datetime import date
 from bs4 import BeautifulSoup
 
 BASE = "https://fafipa.selecao.net.br"
-_RE_LINK = re.compile(r"https://fafipa\.selecao\.net\.br/concurso/(\d+)-[a-z0-9-]+")
+#: tenants do template ProSeleta v2 (mesma página de detalhe): chave -> (base do portal, página de listagem, nome da banca)
+TENANTS = {
+    "fafipa": (BASE, BASE + "/", "Fundação FAFIPA"),
+    "fucap": ("https://institutofucap.selecao.net.br", "https://www.institutofucap.org.br/concursos", "Instituto Fucap"),
+}
 _RE_DATA = r"(\d{2}/\d{2}/\d{4})"
 
 
@@ -41,9 +45,9 @@ class Concurso:
     url_edital: str | None
 
 
-def listar_concursos(html_home: str) -> dict[int, str]:
+def listar_concursos(html_home: str, base: str = BASE) -> dict[int, str]:
     achados: dict[int, str] = {}
-    for m in _RE_LINK.finditer(html_home):
+    for m in re.finditer(re.escape(base) + r"/concurso/(\d+)-[a-z0-9-]+", html_home):
         achados.setdefault(int(m.group(1)), m.group(0))
     return achados
 
