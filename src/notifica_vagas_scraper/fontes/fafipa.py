@@ -11,6 +11,8 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
+from urllib.parse import urljoin
+
 from bs4 import BeautifulSoup
 
 BASE = "https://fafipa.selecao.net.br"
@@ -83,8 +85,10 @@ def interpretar_pagina(html: str, concurso_id: int, url: str) -> Concurso:
     pdf = None
     docs = soup.find("div", attrs={"data-aba": "documentos"})
     if docs:
-        a = docs.find("a", href=re.compile(r"\.pdf", re.I))
-        pdf = a["href"] if a else None
+        # o cartão "Editais" vem antes de retificações/resultados: pega o 1º PDF dele (não o 1º de toda a aba) e resolve link relativo
+        titulo_ed = next((h for h in docs.find_all(["h3", "h2"]) if h.get_text(strip=True).lower().startswith("edital")), None)
+        a = (titulo_ed.find_next("a", href=re.compile(r"\.pdf", re.I)) if titulo_ed else None) or docs.find("a", href=re.compile(r"\.pdf", re.I))
+        pdf = urljoin(url, a["href"]) if a else None
     return Concurso(concurso_id, url, titulo, orgao, ed.group(1) if ed else None, tipo,
                     _data(insc.group(1)) if insc else None, _data(insc.group(2)) if insc else None,
                     local.group(1).strip() if local else None, local.group(2) if local else None, cargos, pdf)

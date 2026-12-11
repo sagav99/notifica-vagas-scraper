@@ -20,7 +20,8 @@ ORGAO = "Fundação Hospitalar do Estado de Minas Gerais (FHEMIG)"
 
 _RE_LINK = re.compile(r'href="([^"]*?/files/\d+/Regulamento-(\d+)/\d+/Regulamento-n[^"]*?/2026[^"]*?\.pdf)"', re.I)
 _RE_CARGO = re.compile(
-    r"(MED\s+[IVX]+)\s*/\s*A\s*(\d+)\s*h[sS]?\s+(M[ée]dic[oa][^\d]*?)\s+(?:(\d+)\s*\+\s*)?cadastro\s+de\s+reserva",
+    # "MED I / A 24hs Médico Generalista 04 + cadastro de reserva" | "... 02 vagas" | "... 02" | "... cadastro de reserva" (só reserva)
+    r"(MED\s+[IVX]+)\s*/\s*A\s*(\d+)\s*h[sS]?\s+(M[ée]dic[oa][^\d]*?)\s+(?:(\d+)(?:\s*\+\s*cadastro\s+de\s+reserva|\s+vagas?)?|cadastro\s+de\s+reserva)(?=\s+(?:MED|AGAS|[A-Z]{2,5}\s+[IVX]+)\b|\s+\d+\.|\s*$)",
     re.I,
 )
 _RE_VENC = re.compile(r"(MED\s+[IVX]+)\s*/\s*(\d+)\s*h[sS]?\s*/\s*semanais\s*[–-]\s*R\$\s*([\d.]+,\d{2})", re.I)

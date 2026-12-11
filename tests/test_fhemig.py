@@ -49,3 +49,13 @@ def test_sabara_nome_de_cargo_nao_engole_a_linha_seguinte():
     assert nomes[0] == "Médico Anestesiologista" and nomes[2] == "Médico Cirurgia da Mão"
     assert len(r.cargos) == 3 and all("Fisioterapeuta" not in n for n in nomes)
     assert (r.inscricoes_inicio, r.inscricoes_fim) == (date(2026, 12, 14), date(2026, 12, 18))
+
+
+def test_cargo_so_com_vagas_imediatas_sem_cadastro_de_reserva():
+    txt = ("Localidade: Sabará / Minas Gerais Período para recebimento das inscrições 14/12/2026 a 18/12/2026 "
+           "MED I / A 24h Médico Generalista 02 vagas MED III / A 12h Médico Clínico 01 MED VI / A 24hs Médico Geriatra cadastro de reserva "
+           "AGAS III 30H Fisioterapeuta 01 + cadastro de reserva 3. DAS ETAPAS "
+           "MED I/ 24h / semanais – R$ 4.806,16 MED III/ 12h / semanais – R$ 3.635,74 MED VI/ 24h / semanais – R$ 13.212,64")
+    r = fhemig.interpretar(txt, "9")
+    assert r is not None
+    assert [(c.cargo, c.quantidade) for c in r.cargos] == [("Médico Generalista", 2), ("Médico Clínico", 1), ("Médico Geriatra", None)]
