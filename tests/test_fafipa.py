@@ -1,0 +1,20 @@
+from datetime import date
+from pathlib import Path
+
+from notifica_vagas_scraper.fontes import fafipa
+
+FIX = Path(__file__).parent / "fixtures" / "fafipa"
+
+
+def test_listar_concursos_da_home():
+    ids = fafipa.listar_concursos((FIX / "home.html").read_text())
+    assert 4240 in ids and "/concurso/4240-" in ids[4240]
+
+
+def test_pagina_de_pinhais_cargos_prazo_local_e_edital():
+    c = fafipa.interpretar_pagina((FIX / "concurso_4240.html").read_text(), 4240, "u")
+    assert (c.municipio, c.uf, c.edital) == ("Pinhais", "PR", "004/2026")
+    assert (c.inscricoes_inicio, c.inscricoes_fim) == (date(2026, 12, 7), date(2027, 1, 7))
+    medicos = [(x.cargo, x.quantidade, x.horas) for x in c.cargos if x.cargo.startswith("Médico")]
+    assert medicos == [("Médico da Família (20h)", 1, 20), ("Médico da Família (40h)", 1, 40)]
+    assert c.url_edital and c.url_edital.endswith(".pdf")
