@@ -30,6 +30,7 @@ TENANTS: dict[str, dict[str, str]] = {
     # morto (404) em Maratá/RS (Legalle Concursos) e Urussanga/SC (SC Treinamentos).
     "legalle_concursos": {"base": "https://portal.editais.legalleconcursos.com.br", "banca": "Legalle Concursos"},
     "sctreinamentos": {"base": "https://portal.sctreinamentos.selecao.site", "banca": "SC Treinamentos"},
+    "esdn": {"base": "https://portal.selecao.esdnonline.com", "banca": "ESDN"},  # 2026-12-11: Duartina/SP (MNI cobre, nós não)
 }
 
 
