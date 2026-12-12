@@ -68,6 +68,13 @@ def eh_cargo_medico(cargo: str | None) -> bool:
     if eh_veterinario:
         return False
 
+    # Docência (achado de 12/12: 110 vagas "Professor: <especialidade>" da USCS entravam como médico): se a PRIMEIRA palavra do cargo é de docência,
+    # não é vaga assistencial. "Médico Professor"/"Médico Preceptor" (médico na frente) seguem como médico. Espelha `categorizarCargoSaude` (TS).
+    primeira = next((p for p in palavras if re.search(r"[a-z]", p)), None)
+    if primeira and re.fullmatch(r"(professor(a|es|as)?|docente(s)?|docencia|magisterio|instrutor(a|es|as)?|preceptor(a|es|as)?|tutor(a|es|as)?|monitor(a|es|as)?|orientador(a|es|as)?|catedratic[oa]s?)",
+                                 re.sub(r"[^a-z]", "", primeira)):
+        return False
+
     tem_prefixo_medico = any(p.startswith("medico") or p.startswith("medica") for p in palavras)
     if tem_prefixo_medico:
         # Função de apoio na 1ª palavra ("Técnico Auxiliar de Regulação Médica", "Secretária Médica"): "médica" é adjetivo.
