@@ -55,6 +55,18 @@ def avisar_admin(assunto: str, corpo: str) -> bool:
         return False
 
 
+def consultar_shortcode(media_id: str) -> tuple[str | None, str | None]:
+    """(shortcode, permalink) do post recém-publicado, para o robô de comentários do MedVagas 2.0 (lista posts-edital.txt). Best-effort: qualquer falha = (None, None)."""
+    try:
+        import requests
+        r = requests.get(f"https://graph.instagram.com/v21.0/{media_id}", params={"fields": "shortcode,permalink", "access_token": os.environ["IG_ACCESS_TOKEN"]}, timeout=30)
+        if r.status_code == 200:
+            return r.json().get("shortcode"), r.json().get("permalink")
+    except Exception as erro:  # noqa: BLE001
+        print(f"Shortcode não consultado: {erro}")
+    return None, None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tipo", choices=("abertura", "fechamento", "vaga"))
@@ -127,8 +139,16 @@ def main() -> int:
             "on conflict (dia, tipo) do update set status = 'publicado', ig_media_id = excluded.ig_media_id, erro = null", (dia, tipo, media_id))
         conn.commit()
     print(f"Publicado (carrossel): media {media_id}")
+    shortcode, permalink = consultar_shortcode(media_id)
+    if shortcode:   # SEPARADO do registro acima: se a coluna (migration 176) ainda não existir, o 'publicado' já está salvo e nada se perde
+        try:
+            with conectar() as conn2:
+                conn2.execute("update public.posts_resumo_instagram set ig_shortcode = %s where dia = %s and tipo = %s", (shortcode, dia, tipo))
+                conn2.commit()
+        except Exception as erro:  # noqa: BLE001
+            print(f"ig_shortcode não gravado (migration 176 aplicada?): {erro}")
     # Story automático REMOVIDO (usuário, 2026-12-12: "a partir de agora eu faço"); `--story-teste` segue só para testar o token.
-    avisar_admin(f"Resumo de {tipo} publicado no Instagram", f"O carrossel do resumo de {rotulo} ({dia:%d/%m}) foi publicado no @medvagasapp (media {media_id}). Link do bot para os Stories: https://medvagasapp.com.br/w/stories")
+    avisar_admin(f"Resumo de {tipo} publicado no Instagram", f"O carrossel do resumo de {rotulo} ({dia:%d/%m}) foi publicado no @medvagasapp (media {media_id}{', ' + permalink if permalink else ''}). Link do bot para os Stories: https://medvagasapp.com.br/w/stories")
     return 0
 
 
