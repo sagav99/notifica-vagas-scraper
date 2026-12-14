@@ -154,6 +154,29 @@ def publicar_carrossel_no_instagram(imagens_url: list[str], legenda: str) -> str
     return publicar.json()["id"]
 
 
+def publicar_imagem_no_instagram(imagem_url: str, legenda: str) -> str:
+    """Post de IMAGEM ÚNICA no feed (sem carrossel): cria o container, espera ficar pronto e publica. Devolve o id da mídia."""
+    ig_user = os.environ["IG_USER_ID"]
+    token = os.environ["IG_ACCESS_TOKEN"]
+    criar = requests.post(
+        f"{GRAPH}/{ig_user}/media",
+        data={"image_url": imagem_url, "caption": legenda, "access_token": token},
+        timeout=TIMEOUT,
+    )
+    if criar.status_code != 200:
+        raise ErroPublicacao(f"Falha ao criar container da imagem ({criar.status_code}): {criar.text[:300]}")
+    container = criar.json()["id"]
+    _aguardar_pronto(container, token)
+    publicar = requests.post(
+        f"{GRAPH}/{ig_user}/media_publish",
+        data={"creation_id": container, "access_token": token},
+        timeout=TIMEOUT,
+    )
+    if publicar.status_code != 200:
+        raise ErroPublicacao(f"Falha ao publicar a imagem ({publicar.status_code}): {publicar.text[:300]}")
+    return publicar.json()["id"]
+
+
 def publicar_story_no_instagram(imagem_url: str, *, so_container: bool = False) -> str:
     """Cria o container STORIES (1 imagem 9:16) e publica. `so_container=True` só cria e espera ficar pronto
     (teste de permissão do token, não publica nada). Devolve o id da mídia (ou do container, no teste)."""

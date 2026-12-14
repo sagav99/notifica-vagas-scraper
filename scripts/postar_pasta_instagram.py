@@ -11,7 +11,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-from notifica_vagas_scraper.instagram.publicar import hospedar_imagem, publicar_carrossel_no_instagram, publicar_story_no_instagram
+from notifica_vagas_scraper.instagram.publicar import (
+    hospedar_imagem,
+    publicar_carrossel_no_instagram,
+    publicar_imagem_no_instagram,
+    publicar_story_no_instagram,
+)
 from notifica_vagas_scraper.instagram.story import montar_story
 
 
@@ -39,6 +44,9 @@ def main() -> int:
         print(f"Publicado (story): media {publicar_story_no_instagram(url)}")
         return 0
     urls = [hospedar_imagem(png, f"{pasta.name}-{i}.png") for i, png in enumerate(pngs, start=1)]
+    if len(urls) == 1:  # imagem única (ex.: post de relatos, 14/12): o Instagram não aceita carrossel de 1
+        print(f"Publicado (imagem única): media {publicar_imagem_no_instagram(urls[0], legenda)}")
+        return 0
     print(f"Publicado (carrossel): media {publicar_carrossel_no_instagram(urls, legenda)}")
     # Story automático REMOVIDO (usuário, 2026-12-12: "a partir de agora eu faço"); `--so-story` segue disponível para uso manual.
     return 0
