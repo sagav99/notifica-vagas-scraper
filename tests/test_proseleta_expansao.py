@@ -80,7 +80,7 @@ def test_titulo_generico_que_nao_e_prefeitura_nao_vira_municipio(titulo):
 
 
 def test_tenants_novos_e_ufs_de_coleta():
-    for chave in ("ipge", "igeduc", "itame", "facet", "seleconmt", "acaobahia", "icapto", "inbraedem", "talent", "aplicativa", "aigle"):
+    for chave in ("ipge", "igeduc", "itame", "facet", "seleconmt", "acaobahia", "icapto", "inbraedem", "talent", "aplicativa", "aigle", "access", "ibdo", "indepac"):
         assert chave in TENANTS
         assert TENANTS[chave].formato_titulo == "generico"
     assert set(UFS_EXPANSAO).isdisjoint(UFS_PROJETO)
@@ -165,6 +165,22 @@ def test_talent_aplicativa_aigle_ampliam_sc_sp_mg():
     aigle = _itens("aigle")
     assert (aigle[35].municipio, aigle[35].uf) == ("Iomerê", "SC")
     assert all("\x96" not in v.cargo for v in _medicos("aigle_detalhe_35.html"))
+
+
+def test_access_santa_teresa_es_e_ibdo_paraguacu_mg():
+    access = _itens("access")
+    assert (access[194].municipio, access[194].uf) == ("Santa Teresa", "ES")
+    assert access[194].inscricoes_fim == date(2027, 1, 14)
+    assert access[184].municipio is None and access[184].uf == "ES"  # Câmara Municipal: não vira município
+    assert access[172].municipio is None  # Defensoria Pública do DF
+    nomes = {v.cargo for v in _medicos("access_detalhe_194.html")}
+    assert {"Médico Generalista", "Médico Cardiologista", "Médico Ginecologista/Obstetra"} <= nomes
+    ibdo = _itens("ibdo")
+    assert (ibdo[109].municipio, ibdo[109].uf) == ("Paraguaçu", "MG")
+    assert any("ESF" in v.cargo and v.quantidade == 9 for v in _medicos("ibdo_detalhe_109.html"))
+    indepac = _itens("indepac")
+    assert (indepac[128].municipio, indepac[128].uf) == ("Divinolândia", "SP")
+    assert indepac[133].municipio is None  # Instituto Municipal de Previdência
 
 
 def test_inbraedem_retificacao_no_titulo_nao_vira_nome_de_municipio():

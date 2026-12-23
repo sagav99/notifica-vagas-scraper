@@ -159,6 +159,10 @@ TENANTS: dict[str, Tenant] = {
     "talent": Tenant("talent", "Talent Concursos", "https://talentconcursos.selecao.net.br", 0, "generico", None, "Talent", ("SC", "TO", "SP")),
     "aplicativa": Tenant("aplicativa", "Instituto Aplicativa", "https://institutoaplicativa.selecao.net.br", 0, "generico", None, "Instituto Aplicativa", ("SP", "MG")),
     "aigle": Tenant("aigle", "Aigle", "https://aigle.selecao.net.br", 0, "generico", None, "Aigle", ("SC", "MT", "SP")),
+    # ACCESS (RJ/ES/MG/SP): a página de detalhe tem a mesma tabela de cargos; `rodar_access.py` (Gemini) não está em nenhum workflow.
+    "access": Tenant("access", "Instituto ACCESS", "https://concursos.access.org.br", 0, "generico", None, "Instituto ACCESS", ("ES", "RJ", "MG", "SP", "GO")),
+    "ibdo": Tenant("ibdo", "IBDO Projetos", "https://concursos.ibdoprojetos.org.br", 0, "generico", None, "IBDO", ("MG", "RJ", "ES", "SP")),
+    "indepac": Tenant("indepac", "INDEPAC", "https://indepac.selecao.net.br", 0, "generico", None, "INDEPAC", ("SP", "MG")),
 }
 
 #: listagens a ler por tenant: "abertos" + "em andamento" (esta última traz

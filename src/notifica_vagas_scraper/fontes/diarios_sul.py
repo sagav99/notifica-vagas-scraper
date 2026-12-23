@@ -31,6 +31,18 @@ USER_AGENT = "Mozilla/5.0 (compatible; NotificaVagasBot/0.1; +https://github.com
 #: Slug do diário no SIGPub por UF (`/{slug}/pesquisar`).
 SLUG_SIGPUB = {"PR": "amp", "RS": "famurs"}
 
+#: esperas (s) antes de cada tentativa da busca do SIGPub: 1ª imediata; depois 20, 60 e 120 s em 429/5xx.
+ESPERAS_SIGPUB_S = (0, 20, 60, 120)
+
+#: 2026-12-23 (expansão): demais associações do mesmo SIGPub com busca por MATÉRIA (conferido por curl na janela de 22/12).
+#: ES (amunes), MT (amm-mt), MS (ms), BA (bahia), PI (appm), SE (sergipe) e RO (arom) só publicam a edição em PDF
+#: (a busca devolve 0 matérias mesmo com termo genérico e meses de janela): ficam de fora até haver leitor de PDF.
+SLUG_SIGPUB_EXPANSAO = {
+    "RJ": "aemerj", "GO": "agm", "PB": "famup", "AM": "aam", "PE": "amupe", "CE": "aprece", "PA": "famep",
+    "AL": "ama", "RN": "femurn", "RR": "amr",
+}
+SLUG_SIGPUB.update(SLUG_SIGPUB_EXPANSAO)
+
 #: Termos da busca global PR/RS (cada termo = 1+ páginas de 25 cartões).
 TERMOS_SIGPUB = ('"processo seletivo" médico', '"concurso público" médico', "edital médico", "médico")
 
@@ -206,18 +218,25 @@ def candidatas_sc(publicacoes: list[PublicacaoSc]) -> list[PublicacaoSc]:
 def buscar_sigpub(
     sessao: requests.Session, uf: str, termo: str, inicio: date, fim: date, pagina: int = 1
 ) -> str:
-    """Busca global (sem filtrar entidade) no diário do estado — HTML dos cartões."""
-    resposta = sessao.get(
-        f"https://www.diariomunicipal.com.br/{SLUG_SIGPUB[uf]}/pesquisar",
-        params={
-            "busca_avancada[texto]": termo,
-            "busca_avancada[dataInicio]": inicio.strftime("%Y-%m-%d"),
-            "busca_avancada[dataFim]": fim.strftime("%Y-%m-%d"),
-            "busca_avancada[pagina]": str(pagina),
-        },
-        headers={"User-Agent": USER_AGENT},
-        timeout=45,
-    )
+    """Busca global (sem filtrar entidade) no diário do estado — HTML dos cartões. Em 429/5xx espera e tenta de novo
+    (o diariomunicipal.com.br limita o ritmo por IP; achado 23/12/2026 ao rodar várias associações em sequência)."""
+    for espera in ESPERAS_SIGPUB_S:
+        time.sleep(espera)
+        resposta = sessao.get(
+            f"https://www.diariomunicipal.com.br/{SLUG_SIGPUB[uf]}/pesquisar",
+            params={
+                "busca_avancada[texto]": termo,
+                "busca_avancada[dataInicio]": inicio.strftime("%Y-%m-%d"),
+                "busca_avancada[dataFim]": fim.strftime("%Y-%m-%d"),
+                "busca_avancada[pagina]": str(pagina),
+            },
+            headers={"User-Agent": USER_AGENT},
+            timeout=45,
+        )
+        if resposta.status_code == 429 or resposta.status_code >= 500:
+            continue
+        resposta.raise_for_status()
+        return resposta.text
     resposta.raise_for_status()
     return resposta.text
 
