@@ -60,7 +60,7 @@ Os `*.selecao.net.br` ficam fora do Actions de propósito: a zona devolve 403 do
   tabela `municipios`), porque ampliar as UFs deles gasta cota do Gemini e depende da carga da tabela.
 - **Concursos grandes só em PDF** (Selecon Lucas do Rio Verde/MT, Selecon Educação etc.): sem tabela de cargos no HTML; só
   entra quando o título nomeia o cargo médico.
-- **Diários SIGPub não deram fixture real**: o site devolveu 429 por IP depois de ~600 requisições de teste do dry-run;
+- **Diários SIGPub não deram fixture real**: o site devolveu 429 por IP depois das rodadas seguidas de dry-run de teste;
   a lógica nova (slug por UF, retry em 429/5xx, IBGE) está coberta por teste com sessão falsa. Repetir 1 busca
   real por UF e salvar fixture quando o limite passar.
 - **Pistas Google/PCI** (Campo Maior/PI, Cuiabá/MT PSS etc.) não foram conferidas: Serper não foi usado (0 de 30).
