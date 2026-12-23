@@ -84,3 +84,15 @@ def buscar_codigo_ibge(nome_municipio: str, uf: str) -> int | None:
         if _normalizar(municipio["nome"]) == alvo:
             return municipio["codigo_ibge"]
     return None
+
+
+def nome_oficial(codigo_ibge: int, uf: str) -> str | None:
+    """Nome oficial (caixa e acentos certos) do município no IBGE; None se não achar ou se o IBGE/cadastro local não responderem."""
+    try:
+        lista = listar_municipios(uf)
+    except requests.RequestException:
+        return None
+    for m in lista:
+        if m["codigo_ibge"] == codigo_ibge:
+            return m["nome"]
+    return None

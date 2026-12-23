@@ -7,6 +7,14 @@ name: Coleta bancas do Sul e fontes novas (ProSeleta, ACT, FAFIPA/Fucap, FHEMIG)
 # Por isso fica fora do grupo `gemini-pesado`. Dias úteis, 20h UTC (1h antes
 # da coleta diária de 21h UTC).
 #
+# 2026-12-23 (usuário: cobrir Sudeste inteiro, Centro-Oeste e depois BA PB AM PE CE PA): entram 5 tenants novos de ProSeleta
+# em zonas próprias (ACCESS, IBDO, Facet, Ação Bahia, ICAP-TO) e 3 portais ACT (Versátil/GO, Império/MT-MS, GL Consultoria/SP-MG).
+# Os 9 tenants *.selecao.net.br novos (IPGE, IGEDUC, ITAME, Selecon-MT, Inbraedem, Talent, Aplicativa, Aigle, INDEPAC) NÃO
+# entram aqui: a zona selecao.net.br devolve 403 do Cloudflare aos runners (Univali, AvançaSP e ABCP, ver
+# docs/gaps_aceitos_bloqueio_actions_2026-12-23.md); rodam do Mac por scripts/rodar_expansao_local.sh. O passo da expansão não
+# derruba o job enquanto não houver uma rodada verde confirmada (os hosts novos não foram testados a partir do Actions):
+# falhas aparecem como ::warning:: e no resumo.
+#
 # 2026-12-11 (usuário: "pode agendar tudo"): entram as fontes criadas na noite
 # do site unificado — tenants ProSeleta avancasp/abcp/rmconcursos/ipell/
 # institutodom, FAFIPA e Instituto Fucap (rodar_fafipa.py) e FHEMIG (PSS em
@@ -35,12 +43,14 @@ jobs:
       # Falhas por tenant/etapa ficam neste arquivo (uma linha cada) e vão para o
       # resumo do passo final.
       - name: Preparar registro de falhas
-        run: echo "FALHAS_ARQUIVO=$RUNNER_TEMP/falhas.txt" >> "$GITHUB_ENV"
+        run: |
+          echo "FALHAS_ARQUIVO=$RUNNER_TEMP/falhas.txt" >> "$GITHUB_ENV"
+          echo "FALHAS_EXPANSAO_ARQUIVO=$RUNNER_TEMP/falhas_expansao.txt" >> "$GITHUB_ENV"
 
       - name: Rodar testes
         id: testes
         continue-on-error: true
-        run: pytest tests/test_proseleta_sul.py tests/test_act_sistemas.py tests/test_fhemig.py tests/test_fafipa.py
+        run: pytest tests/test_proseleta_sul.py tests/test_proseleta_expansao.py tests/test_act_sistemas.py tests/test_fhemig.py tests/test_fafipa.py
 
       # Bloqueados no Actions (HTTP 403 do Cloudflare ao IP de datacenter), FORA
       # da lista desde 2026-12-23: objetiva, univali, avancasp, abcp.
@@ -57,7 +67,20 @@ jobs:
           done
           exit $falhou
 
-      - name: ACT Sistemas (Legalle, Tupy)
+      - name: ProSeleta (expansão)
+        id: proseleta_exp
+        if: always()
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          falhou=0
+          for t in access ibdo facet acaobahia icapto; do
+            python scripts/rodar_proseleta_sul.py --tenant "$t" || { echo "ProSeleta expansão: tenant $t" >> "$FALHAS_EXPANSAO_ARQUIVO"; falhou=1; }
+          done
+          exit $falhou
+
+      - name: ACT Sistemas (Legalle, Tupy, Versátil, Império, GL Consultoria)
         id: act
         if: always()
         continue-on-error: true
@@ -82,6 +105,7 @@ jobs:
           RESULT_TESTES: ${{ steps.testes.outcome }}
           RESULT_PROSELETA: ${{ steps.proseleta.outcome }}
           RESULT_ACT: ${{ steps.act.outcome }}
+          RESULT_PROSELETA_EXP: ${{ steps.proseleta_exp.outcome }}
           RESULT_FHEMIG: ${{ steps.fhemig.outcome }}
         run: |
           falhas=0
@@ -92,6 +116,7 @@ jobs:
             echo "|---|---|"
             echo "| Testes | $RESULT_TESTES |"
             echo "| ProSeleta (FURB, RM, IPELL, DOM) | $RESULT_PROSELETA |"
+            echo "| ProSeleta expansão (não derruba o job) | $RESULT_PROSELETA_EXP |"
             echo "| ACT Sistemas | $RESULT_ACT |"
             echo "| FHEMIG | $RESULT_FHEMIG |"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -105,6 +130,14 @@ jobs:
               sed 's/^/- /' "$FALHAS_ARQUIVO"
             } >> "$GITHUB_STEP_SUMMARY"
             falhas=1
+          fi
+          if [ -s "$FALHAS_EXPANSAO_ARQUIVO" ]; then
+            {
+              echo
+              echo "### Tenants da expansão que falharam (aviso, não derruba o job)"
+              sed 's/^/- /' "$FALHAS_EXPANSAO_ARQUIVO"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Expansão (ProSeleta): $(wc -l < "$FALHAS_EXPANSAO_ARQUIVO") tenant(s) falharam, veja o resumo do job"
           fi
           if [ "$falhas" -ne 0 ]; then
             echo "::error::Etapa(s) da coleta do Sul falharam: veja o resumo do job"

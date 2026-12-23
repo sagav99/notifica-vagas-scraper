@@ -31,7 +31,14 @@ TENANTS: dict[str, dict[str, str]] = {
     "legalle_concursos": {"base": "https://portal.editais.legalleconcursos.com.br", "banca": "Legalle Concursos"},
     "sctreinamentos": {"base": "https://portal.sctreinamentos.selecao.site", "banca": "SC Treinamentos"},
     "esdn": {"base": "https://portal.selecao.esdnonline.com", "banca": "ESDN"},  # 2026-12-11: Duartina/SP (MNI cobre, nós não)
+    # 2026-12-23 (expansão Sudeste/Centro-Oeste): mesma plataforma, bancas de GO, MT/MS e SP/MG. A UF vem do detalhe do edital.
+    "versatil": {"base": "https://portal.versatilsolucoesadm.com.br", "banca": "Versátil", "uf": "GO"},
+    "imperio": {"base": "https://portal.imperioconcursos.com.br", "banca": "Império Concursos", "uf": "MT"},
+    "glconsultoria": {"base": "https://portal.glconsultoria.com.br", "banca": "GL Consultoria", "uf": "SP"},
 }
+
+#: abas da listagem lidas por padrão: inscrição aberta e "abre em breve" (mesma regra dos tenants ProSeleta).
+ABAS_PADRAO = ("abertos", "futuros")
 
 
 @dataclass(frozen=True)
@@ -123,43 +130,47 @@ def parse_salario(texto: str | None) -> Decimal | None:
     return Decimal(m.group(1).replace(".", "").replace(",", "."))
 
 
-def parse_listagem(html: str, tenant: str) -> list[ItemListagem]:
-    """Cartões da aba `abertos` (inscrição aberta)."""
+def parse_listagem(html: str, tenant: str, abas: tuple[str, ...] = ("abertos",)) -> list[ItemListagem]:
+    """Cartões das abas pedidas (padrão `abertos` = inscrição aberta; `futuros` = abre em breve)."""
     base = TENANTS[tenant]["base"]
-    ini = re.search(r'<div[^>]*class="tab-pane[^"]*"[^>]*id="abertos"', html)
-    if not ini:
-        ini = re.search(r'<div[^>]*id="abertos"', html)
-    if not ini:
-        return []
-    resto = html[ini.end():]
-    fim = re.search(r'<div[^>]*class="tab-pane[^"]*"[^>]*id="(?!abertos)', resto)
-    aba = resto[: fim.start()] if fim else resto
-
     itens: list[ItemListagem] = []
     vistos: set[int] = set()
-    for cartao in re.split(r'<div class="card rounded', aba)[1:]:
-        m_id = re.search(r"/edital/ver/(\d+)", cartao)
-        if not m_id:
-            continue
-        edital_id = int(m_id.group(1))
-        if edital_id in vistos:
-            continue
-        vistos.add(edital_id)
-        m_tipo = re.search(r'<p class="[^"]*text-uppercase[^"]*"[^>]*>(.*?)</p>', cartao, re.S)
-        m_orgao = re.search(r'<p class="[^"]*text-18[^"]*"[^>]*>(.*?)</p>', cartao, re.S)
-        m_de = re.search(r"<b>De:</b>\s*(\d{2}/\d{2}/\d{4})", cartao)
-        m_ate = re.search(r"<b>At[ée]:</b>\s*(\d{2}/\d{2}/\d{4})", cartao)
-        itens.append(
-            ItemListagem(
-                edital_id=edital_id,
-                tipo_numero=_limpar(m_tipo.group(1)) if m_tipo else "",
-                orgao=_limpar(m_orgao.group(1)) if m_orgao else "",
-                inscricoes_inicio=_data(m_de.group(1)) if m_de else None,
-                inscricoes_fim=_data(m_ate.group(1)) if m_ate else None,
-                url_detalhe=f"{base}/edital/ver/{edital_id}",
+    for aba_id in abas:
+        aba = _aba(html, aba_id)
+        for cartao in re.split(r'<div class="card rounded', aba)[1:]:
+            m_id = re.search(r"/edital/ver/(\d+)", cartao)
+            if not m_id:
+                continue
+            edital_id = int(m_id.group(1))
+            if edital_id in vistos:
+                continue
+            vistos.add(edital_id)
+            m_tipo = re.search(r'<p class="[^"]*text-uppercase[^"]*"[^>]*>(.*?)</p>', cartao, re.S)
+            m_orgao = re.search(r'<p class="[^"]*text-18[^"]*"[^>]*>(.*?)</p>', cartao, re.S)
+            m_de = re.search(r"<b>De:</b>\s*(\d{2}/\d{2}/\d{4})", cartao)
+            m_ate = re.search(r"<b>At[ée]:</b>\s*(\d{2}/\d{2}/\d{4})", cartao)
+            itens.append(
+                ItemListagem(
+                    edital_id=edital_id,
+                    tipo_numero=_limpar(m_tipo.group(1)) if m_tipo else "",
+                    orgao=_limpar(m_orgao.group(1)) if m_orgao else "",
+                    inscricoes_inicio=_data(m_de.group(1)) if m_de else None,
+                    inscricoes_fim=_data(m_ate.group(1)) if m_ate else None,
+                    url_detalhe=f"{base}/edital/ver/{edital_id}",
+                )
             )
-        )
     return itens
+
+
+def _aba(html: str, aba_id: str) -> str:
+    ini = re.search(rf'<div[^>]*class="tab-pane[^"]*"[^>]*id="{aba_id}"', html)
+    if not ini:
+        ini = re.search(rf'<div[^>]*id="{aba_id}"', html)
+    if not ini:
+        return ""
+    resto = html[ini.end():]
+    fim = re.search(rf'<div[^>]*class="tab-pane[^"]*"[^>]*id="(?!{aba_id}")', resto)
+    return resto[: fim.start()] if fim else resto
 
 
 def _parse_arquivos(html: str) -> list[Arquivo]:

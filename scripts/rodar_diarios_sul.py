@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 import requests
 
-from notifica_vagas_scraper import db, gemini_texto, gemini_util
+from notifica_vagas_scraper import db, gemini_texto, gemini_util, ibge
 from notifica_vagas_scraper.classificar_medico import eh_cargo_medico
 from notifica_vagas_scraper.fontes import diarios_sul
 
@@ -37,6 +37,21 @@ FONTES = {
     "PR": ("Diário Oficial dos Municípios do Paraná (AMP)", "https://www.diariomunicipal.com.br/amp/", "pr"),
     "RS": ("Diário Oficial dos Municípios do RS (FAMURS)", "https://www.diariomunicipal.com.br/famurs/", "rs"),
 }
+# Expansão (2026-12-23): mesmo motor SIGPub, uma associação por UF (slugs em `diarios_sul.SLUG_SIGPUB_EXPANSAO`).
+_NOMES_EXPANSAO = {
+    "RJ": "Diário Oficial dos Municípios do RJ (AEMERJ)", "GO": "Diário Oficial dos Municípios de Goiás (AGM)",
+    "PB": "Diário Oficial dos Municípios da Paraíba (FAMUP)", "AM": "Diário Oficial dos Municípios do Amazonas (AAM)",
+    "PE": "Diário Oficial dos Municípios de Pernambuco (AMUPE)", "CE": "Diário Oficial dos Municípios do Ceará (APRECE)",
+    "PA": "Diário Oficial dos Municípios do Pará (FAMEP)", "AL": "Diário Oficial dos Municípios de Alagoas (AMA)",
+    "RN": "Diário Oficial dos Municípios do RN (FEMURN)", "RR": "Diário Oficial dos Municípios de Roraima (AMR)",
+}
+for _uf, _slug in diarios_sul.SLUG_SIGPUB_EXPANSAO.items():
+    FONTES[_uf] = (_NOMES_EXPANSAO[_uf], f"https://www.diariomunicipal.com.br/{_slug}/", _slug)
+
+
+def codigo_municipio(conn, nome: str, uf: str) -> int | None:
+    """Código IBGE pelo cadastro local; UFs que ainda não têm `municipios` no banco caem na API do IBGE."""
+    return db.buscar_codigo_ibge_local(conn, nome, uf) or ibge.buscar_codigo_ibge(nome, uf)
 
 
 def slug(texto: str) -> str:
@@ -120,7 +135,7 @@ def coletar_candidatas_sigpub(uf: str, dias: int, hoje: date, sessao: requests.S
         nome = diarios_sul.nome_municipio_da_entidade(r.entidade)
         if not nome:
             continue
-        if conn is not None and db.buscar_codigo_ibge_local(conn, nome, uf) is None:
+        if conn is not None and codigo_municipio(conn, nome, uf) is None:
             continue
         time.sleep(PAUSA_S)
         resposta = _baixar_materia(sessao, r.url_load)
@@ -240,7 +255,7 @@ def main() -> None:
         gastos = total = 0
         vistos: set[str] = set()
         for cand in candidatas:
-            codigo_ibge = db.buscar_codigo_ibge_local(conn, cand["municipio"], uf) if conn is not None else 0
+            codigo_ibge = codigo_municipio(conn, cand["municipio"], uf) if conn is not None else 0
             rotulo = f"{cand['municipio']}/{uf} | {cand['titulo'][:70]}"
             if codigo_ibge is None:
                 print(f"  sem município no cadastro: {rotulo}")
@@ -262,6 +277,8 @@ def main() -> None:
             gastos += 1
             try:
                 with conn.transaction():
+                    # UF nova: o município pode não existir ainda em `municipios` (FK da vaga); grava com o nome oficial do IBGE
+                    db.upsert_municipio(conn, codigo_ibge=codigo_ibge, nome=ibge.nome_oficial(codigo_ibge, uf) or cand["municipio"], uf=uf)
                     gravadas = processar(conn, fonte_id, uf, cand, codigo_ibge, hoje)
                     db.registrar_diario_sul_visto(conn, chave=chave_visto, uf=uf, titulo=cand["titulo"], gerou_vaga=gravadas > 0)
                 total += gravadas

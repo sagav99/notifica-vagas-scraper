@@ -21,19 +21,25 @@ Requer DATABASE_URL no ambiente.
 from __future__ import annotations
 
 import sys
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 import requests
 
 from notifica_vagas_scraper import db, ibge
-from notifica_vagas_scraper.classificar_medico import eh_cargo_medico
+from notifica_vagas_scraper.classificar_medico import eh_medico_para_coleta
 from notifica_vagas_scraper.fontes import act_sistemas as act
-from notifica_vagas_scraper.ufs import UFS_PROJETO
+from notifica_vagas_scraper.ufs import UFS_COLETA_BANCAS
 
 USER_AGENT = "Mozilla/5.0 (compatible; NotificaVagasBot/0.1; +https://github.com/sagav99/notifica-vagas-scraper)"
-UFS_DO_PROJETO = set(UFS_PROJETO)
+UFS_DO_PROJETO = set(UFS_COLETA_BANCAS)
+
+
+def hoje_brasilia() -> date:
+    return datetime.now(ZoneInfo("America/Sao_Paulo")).date()
 
 
 def _get(url: str) -> str:
@@ -51,7 +57,12 @@ def processar_edital(conn, fonte_id: str, tenant: str, item: act.ItemListagem, j
         print(f"  fora do escopo ({detalhe.uf}): {item.orgao}")
         return 0
 
-    medicos = [c for c in detalhe.cargos if eh_cargo_medico(c.nome)]
+    fim = detalhe.inscricoes_fim or item.inscricoes_fim
+    if fim is not None and fim < hoje_brasilia():
+        print(f"  inscrição já encerrada ({fim}): {item.orgao}")
+        return 0
+
+    medicos = [c for c in detalhe.cargos if eh_medico_para_coleta(c.nome)]
     if not medicos:
         print(f"  sem cargo médico: {item.orgao} ({len(detalhe.cargos)} cargo(s))")
         return 0
@@ -116,11 +127,18 @@ def main(dry_run: bool) -> None:
     conn = db.conectar()
     try:
         total_geral = 0
+        tenants_com_falha: list[str] = []
         for tenant, cfg in act.TENANTS.items():
             nome_fonte = cfg["banca"]
-            itens = act.parse_listagem(_get(act.url_listagem(tenant)), tenant)
-            print(f"{nome_fonte}: {len(itens)} edital(is) com inscrição aberta.")
-            fonte_id = db.upsert_fonte(conn, nome=nome_fonte, url=cfg["base"], tipo="oficial", uf="SC")
+            try:
+                html_listagem = _get(act.url_listagem(tenant))
+            except requests.RequestException as exc:  # portal fora do ar/bloqueado (403 do Cloudflare ao runner): segue nos outros e falha no fim
+                print(f"{nome_fonte}: ERRO ao ler a listagem ({type(exc).__name__}: {exc})")
+                tenants_com_falha.append(tenant)
+                continue
+            itens = act.parse_listagem(html_listagem, tenant, act.ABAS_PADRAO)
+            print(f"{nome_fonte}: {len(itens)} edital(is) com inscrição aberta ou prestes a abrir.")
+            fonte_id = db.upsert_fonte(conn, nome=nome_fonte, url=cfg["base"], tipo="oficial", uf=cfg.get("uf", "SC"))
             if not dry_run:
                 conn.commit()
             ja_processados = db.listar_identificadores_processados(conn, fonte_id)
@@ -136,6 +154,8 @@ def main(dry_run: bool) -> None:
         if dry_run:
             conn.rollback()
         print(f"\nOk. {total_geral} vaga(s) {'a gravar (dry-run)' if dry_run else 'processada(s)'}.")
+        if tenants_com_falha:
+            raise RuntimeError(f"Tenants ACT sem listagem: {', '.join(tenants_com_falha)}")
     except Exception:
         conn.rollback()
         raise

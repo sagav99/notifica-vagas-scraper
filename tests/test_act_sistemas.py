@@ -109,3 +109,53 @@ def test_escolher_edital_varios_por_entidade_usa_o_orgao():
     assert act.escolher_edital(arqs, "Município de Pedras Grandes").url == "u-prefeitura"
     assert act.escolher_edital(arqs, "Serviço Autônomo Municipal de Água e Esgoto (SAMAE)").url == "u-samae"
     assert act.escolher_edital(arqs).url == "u-samae"  # sem órgão: comportamento antigo
+
+
+# --- 2026-12-23: expansão (Versátil/GO, Império/MT-MS, GL Consultoria/SP-MG); fixtures reais salvas em 23/12 ---
+
+
+def test_versatil_goias_medico_com_salario_e_requisito():
+    itens = act.parse_listagem(_ler("versatil_index.html"), "versatil")
+    assert [i.edital_id for i in itens] == [52]
+    d = act.parse_detalhe(_ler("versatil_ver_52.html"))
+    assert (d.municipio, d.uf) == ("São Francisco de Goiás", "GO")
+    assert d.inscricoes_fim.isoformat() == "2027-01-07"
+    medicos = [c for c in d.cargos if eh_cargo_medico(c.nome)]
+    assert [c.nome for c in medicos] == ["MÉDICO(A)"]
+    assert medicos[0].salario == Decimal("10500.00")
+    assert "Medicina" in (medicos[0].requisitos or "")
+    ed = act.escolher_edital(d.arquivos, d.orgao)
+    assert ed is not None and ed.url.startswith("https://versatilsolucoesadm.com.br/arquivo.php?file=edital/1/52/")
+
+
+def test_imperio_listagem_inclui_futuros_so_quando_pedido():
+    so_abertos = act.parse_listagem(_ler("imperio_index.html"), "imperio")
+    com_futuros = act.parse_listagem(_ler("imperio_index.html"), "imperio", act.ABAS_PADRAO)
+    ids_abertos = {i.edital_id for i in so_abertos}
+    ids_todos = {i.edital_id for i in com_futuros}
+    assert {182, 183, 186} <= ids_abertos
+    assert 187 in ids_todos and 187 not in ids_abertos  # Terra Nova do Norte/MT abre em 28/12
+    futuro = next(i for i in com_futuros if i.edital_id == 187)
+    assert futuro.inscricoes_fim is None  # a listagem de "futuros" não traz datas; o detalhe traz
+
+
+def test_imperio_detalhe_futuro_traz_datas_municipio_e_uf():
+    d = act.parse_detalhe(_ler("imperio_ver_187.html"))
+    assert (d.municipio, d.uf) == ("Terra Nova do Norte", "MT")
+    assert d.inscricoes_inicio.isoformat() == "2026-12-28"
+    assert d.inscricoes_fim.isoformat() == "2027-01-05"
+    assert not [c for c in d.cargos if eh_cargo_medico(c.nome)]  # só Nutricionista neste edital
+
+
+def test_gl_consultoria_sao_francisco_sp_medico_40h():
+    d = act.parse_detalhe(_ler("glconsultoria_ver_362.html"))
+    assert (d.municipio, d.uf) == ("São Francisco", "SP")
+    assert [c.nome for c in d.cargos if eh_cargo_medico(c.nome)] == ["Médico 40h"]
+    ed = act.escolher_edital(d.arquivos, d.orgao)
+    assert ed is not None and "edital/1/362/" in ed.url
+
+
+def test_tenants_novos_registrados_com_uf_da_fonte():
+    for chave, uf in (("versatil", "GO"), ("imperio", "MT"), ("glconsultoria", "SP")):
+        assert act.TENANTS[chave]["uf"] == uf
+        assert act.url_listagem(chave).endswith("/edital/index/abertos")

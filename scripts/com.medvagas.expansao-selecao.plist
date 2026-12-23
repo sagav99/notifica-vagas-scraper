@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- PROPOSTA (2026-12-23), NÃO INSTALADA: roda do Mac os tenants *.selecao.net.br da expansão (o Actions toma 403).
+     Dias úteis 17h locais (= 20h UTC, o horário do workflow coleta-bancas-sul). Zero Gemini/Serper.
+     Instalar só com ordem do usuário: cp para ~/Library/LaunchAgents e launchctl load. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.medvagas.expansao-selecao</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/herminioneto/notifica-vagas/scraper/scripts/rodar_expansao_local.sh</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>17</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>17</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>17</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>17</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>17</integer><key>Minute</key><integer>0</integer></dict>
+    </array>
+    <key>StandardOutPath</key>
+    <string>/Users/herminioneto/hub/dados/expansao-selecao.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/herminioneto/hub/dados/expansao-selecao.log</string>
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>

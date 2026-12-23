@@ -36,13 +36,13 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 import requests
 
 from notifica_vagas_scraper import db, ibge
-from notifica_vagas_scraper.classificar_medico import eh_cargo_medico
+from notifica_vagas_scraper.classificar_medico import eh_medico_para_coleta
 from notifica_vagas_scraper.fontes import proseleta
 from notifica_vagas_scraper.fontes.proseleta import Tenant
-from notifica_vagas_scraper.ufs import UFS_PROJETO
+from notifica_vagas_scraper.ufs import UFS_COLETA_BANCAS
 
 USER_AGENT = "Mozilla/5.0 (compatible; NotificaVagasBot/0.1; +https://github.com/sagav99/notifica-vagas-scraper)"
-UFS_DO_PROJETO = set(UFS_PROJETO)
+UFS_DO_PROJETO = set(UFS_COLETA_BANCAS)
 PAUSA_ENTRE_REQUISICOES = 1.0
 
 
@@ -88,6 +88,25 @@ def _resolver_codigo_ibge(conn, municipio: str, uf: str) -> int | None:
     return db.buscar_codigo_ibge_local(conn, municipio, uf) or ibge.buscar_codigo_ibge(municipio, uf)
 
 
+def _resolver_uf_por_nome(conn, municipio: str, candidatas: tuple[str, ...]) -> str | None:
+    """Título sem UF numa banca de várias UFs: acha a UF pelo nome do município entre `candidatas`. Só devolve se o nome
+    existir em exatamente UMA delas (homônimo = None, o processo é pulado em vez de gravar na UF errada)."""
+    achadas = [uf for uf in candidatas if _resolver_codigo_ibge(conn, municipio, uf) is not None]
+    return achadas[0] if len(achadas) == 1 else None
+
+
+def _nome_canonico(codigo_ibge: int, uf: str, fallback: str) -> str:
+    """Nome oficial do IBGE (acentos e caixa certos) para gravar em `municipios`; o título da banca vem em caixa alta/sem acento."""
+    try:
+        lista = ibge.listar_municipios(uf)
+    except requests.RequestException:  # IBGE fora do ar: segue com o nome do título (o código já foi resolvido)
+        return fallback
+    for m in lista:
+        if m["codigo_ibge"] == codigo_ibge:
+            return m["nome"]
+    return fallback
+
+
 def processar_processo(
     conn,
     fonte_id: str | None,
@@ -97,6 +116,11 @@ def processar_processo(
     *,
     dry_run: bool = False,
 ) -> int:
+    if item.municipio and not item.uf and tenant.ufs_provaveis:
+        item.uf = _resolver_uf_por_nome(conn, item.municipio, tenant.ufs_provaveis)
+        if item.uf is None:
+            print(f"  aviso: UF de '{item.municipio}' ausente no título e ambígua/desconhecida entre {tenant.ufs_provaveis}, pulando")
+            return 0
     if not item.municipio or not item.uf:
         print(f"  aviso: município/UF não identificado no título '{item.titulo}', pulando")
         return 0
@@ -111,7 +135,12 @@ def processar_processo(
         if fim is not None:
             item.inscricoes_inicio, item.inscricoes_fim = ini, fim
     tabela = proseleta.listar_vagas_tabela(html)
-    medicas = [v for v in tabela if eh_cargo_medico(v.cargo)]
+    medicas = [v for v in tabela if eh_medico_para_coleta(v.cargo)]
+    if not tabela:  # detalhe sem tabela (ex.: Selecon-MT, só PDF): o título pode nomear o cargo médico do edital
+        cargo_titulo = proseleta.cargo_medico_do_titulo(item.titulo)
+        if cargo_titulo:
+            medicas = [proseleta.VagaTabela(None, cargo_titulo, None, None, None, None, None, True, None)]
+            print(f"  sem tabela de cargos; cargo médico no título: '{cargo_titulo}' (salário/vagas ficam para a completude)")
     print(f"  {len(tabela)} cargo(s) na tabela, {len(medicas)} médico(s)")
     if not medicas:
         return 0
@@ -126,8 +155,9 @@ def processar_processo(
         print(f"  aviso: município '{item.municipio}/{item.uf}' não encontrado no IBGE, pulando")
         return 0
 
+    nome_oficial = _nome_canonico(codigo_ibge, item.uf, item.municipio)
     if not dry_run:
-        db.upsert_municipio(conn, codigo_ibge=codigo_ibge, nome=item.municipio, uf=item.uf)
+        db.upsert_municipio(conn, codigo_ibge=codigo_ibge, nome=nome_oficial, uf=item.uf)
 
     total = 0
     for vaga in medicas:
@@ -184,7 +214,7 @@ def main(tenants: list[Tenant], dry_run: bool) -> None:
             ja_processados: set[str] = set()
             if not dry_run:
                 fonte_id = db.upsert_fonte(
-                    conn, nome=tenant.nome_fonte, url=tenant.base_url, tipo="oficial", uf=tenant.uf_padrao or "RS"
+                    conn, nome=tenant.nome_fonte, url=tenant.base_url, tipo="oficial", uf=tenant.uf_padrao or (tenant.ufs_provaveis[0] if tenant.ufs_provaveis else "RS")
                 )
                 conn.commit()
                 ja_processados = db.listar_identificadores_processados(conn, fonte_id)

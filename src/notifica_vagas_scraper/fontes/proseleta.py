@@ -128,6 +128,9 @@ class Tenant:
     formato_titulo: str  # "objetiva" | "furb" | "univali" | "generico"
     uf_padrao: str | None
     banca: str
+    #: bancas de várias UFs cujo título nem sempre traz a UF: o runner resolve pelo nome do município entre estas
+    #: UFs (só se o nome existir em exatamente uma delas; ambíguo = pula, nunca chuta).
+    ufs_provaveis: tuple[str, ...] = ()
 
 
 TENANTS: dict[str, Tenant] = {
@@ -143,6 +146,23 @@ TENANTS: dict[str, Tenant] = {
     "avancasp": Tenant("avancasp", "AvançaSP (selecao.net.br)", "https://avancasp.selecao.net.br", 0, "generico", "SP", "AvançaSP"),
     "ipell": Tenant("ipell", "IPELL Concursos", "https://www.ipell.com.br", 722, "generico", "SP", "IPELL"),
     "institutodom": Tenant("institutodom", "Instituto DOM", "https://www.institutodom.com", 828, "generico", None, "Instituto DOM"),
+    # 2026-12-23 (expansão Sudeste/Centro-Oeste/Nordeste; docs/gaps/cobertura_ufs_2026-12-23.md): mesma plataforma, parser genérico.
+    # Todos conferidos por curl em 23/12 (listagem + detalhe com tabela de cargos); zero Gemini.
+    "ipge": Tenant("ipge", "IPGE", "https://ipge.selecao.net.br", 0, "generico", None, "IPGE", ("BA", "AL", "SE", "PE")),
+    "igeduc": Tenant("igeduc", "IGEDUC", "https://igeduc.selecao.net.br", 0, "generico", None, "IGEDUC", ("PE", "PI", "AL", "PB")),
+    "itame": Tenant("itame", "ITAME", "https://itame.selecao.net.br", 0, "generico", "GO", "ITAME"),
+    "facet": Tenant("facet", "Facet Concursos", "https://concursos.facetconcursos.com.br", 0, "generico", None, "Facet", ("PE", "PB", "RN")),
+    "seleconmt": Tenant("seleconmt", "Selecon-MT", "https://selecon-mt.selecao.net.br", 779, "generico", "MT", "Instituto Selecon"),
+    "acaobahia": Tenant("acaobahia", "Ação Bahia", "https://www.acaobahiaorganizacao.com.br", 0, "generico", None, "Ação Bahia", ("BA", "RJ")),
+    "icapto": Tenant("icapto", "ICAP-TO", "https://concursos.icap-to.com.br", 0, "generico", None, "ICAP-TO", ("TO", "MA", "PA")),
+    "inbraedem": Tenant("inbraedem", "Inbraedem", "https://inbraedem.selecao.net.br", 0, "generico", "AL", "Inbraedem"),
+    "talent": Tenant("talent", "Talent Concursos", "https://talentconcursos.selecao.net.br", 0, "generico", None, "Talent", ("SC", "TO", "SP")),
+    "aplicativa": Tenant("aplicativa", "Instituto Aplicativa", "https://institutoaplicativa.selecao.net.br", 0, "generico", None, "Instituto Aplicativa", ("SP", "MG")),
+    "aigle": Tenant("aigle", "Aigle", "https://aigle.selecao.net.br", 0, "generico", None, "Aigle", ("SC", "MT", "SP")),
+    # ACCESS (RJ/ES/MG/SP): a página de detalhe tem a mesma tabela de cargos; `rodar_access.py` (Gemini) não está em nenhum workflow.
+    "access": Tenant("access", "Instituto ACCESS", "https://concursos.access.org.br", 0, "generico", None, "Instituto ACCESS", ("ES", "RJ", "MG", "SP", "GO")),
+    "ibdo": Tenant("ibdo", "IBDO Projetos", "https://concursos.ibdoprojetos.org.br", 0, "generico", None, "IBDO", ("MG", "RJ", "ES", "SP")),
+    "indepac": Tenant("indepac", "INDEPAC", "https://indepac.selecao.net.br", 0, "generico", None, "INDEPAC", ("SP", "MG")),
 }
 
 #: listagens a ler por tenant: "abertos" + "em andamento" (esta última traz
@@ -181,12 +201,15 @@ class VagaTabela:
 
 
 def decodificar(conteudo: bytes) -> str:
-    """Páginas dos tenants vêm em utf-8 (home Univali) ou ISO-8859-1
-    (demais) — tenta utf-8 e cai para latin-1."""
+    """Páginas dos tenants vêm em utf-8 (home Univali) ou ISO-8859-1/Windows-1252
+    (demais) — tenta utf-8, depois cp1252 e por fim latin-1."""
     try:
         return conteudo.decode("utf-8")
     except UnicodeDecodeError:
-        return conteudo.decode("latin-1")
+        try:
+            return conteudo.decode("cp1252")  # 0x96 = travessão, 0x93/0x94 = aspas (latin-1 puro as perde: 'Clínico Geral \x96 20h')
+        except UnicodeDecodeError:
+            return conteudo.decode("latin-1")
 
 
 def _sem_acento(texto: str) -> str:
@@ -208,6 +231,65 @@ def _title_case_municipio(nome: str) -> str:
 def _extrair_numero_edital_titulo(titulo: str) -> str | None:
     match = re.search(r"(\d+(?:-[A-Za-z])?/\d{4})", titulo)
     return match.group(1) if match else None
+
+
+_UFS_VALIDAS = frozenset(
+    "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split()
+)
+#: onde o nome do município termina dentro de um título livre ("Município de Custódia (PE) Concurso público ...").
+_FIM_NOME_MUNICIPIO = re.compile(
+    r"\s*\(|\s*[/,.;:–—]|\s+-\s+|\s+-(?=[A-Za-z]{2}\b)|\s+(?:Concurso|Processo|Sele[çc][ãa]o|Edital|Aviso|AVISO|CONCURSO|PROCESSO|SELE[ÇC][ÃA]O|Retifica)\b|\s+\d"
+)
+_ENTIDADE_MUNICIPAL = re.compile(
+    r"(?P<tipo>Prefeitura(?:\s+Municipal)?|Munic[ií]pio|Secretaria(?:\s+Municipal)?\s+de\s+Sa[úu]de)"
+    r"(?:\s+da\s+Est[âa]ncia\s+[A-Za-zÀ-ú]+)?(?:\s+(?:de|do|da|DE|DO|DA))?\s+(?P<resto>[A-Za-zÀ-ú].*)$",
+    re.I,
+)
+_NAO_MUNICIPIO = re.compile(r"\b(C[AÂ]MARA|CAMARA|INSTITUTO|CONS[ÓO]RCIO|FUNDA[ÇC][ÃA]O|UNIVERSIDADE|AUTARQUIA|SERVI[ÇC]O|ASSOCIA[ÇC][ÃA]O|CONSELHO|FUNDO)\b", re.I)
+
+
+def _municipio_uf_do_trecho(trecho: str) -> tuple[str | None, str | None]:
+    """'Custódia (PE) Concurso ...' -> ('Custódia', 'PE'); 'Videira SC' -> ('Videira', 'SC'); 'Videira-SC' idem;
+    'SÃO PEDRO DA UNIÃO/MG' idem. UF só se for sigla válida; nome vazio -> None."""
+    trecho = trecho.strip()
+    fim = _FIM_NOME_MUNICIPIO.search(trecho)
+    nome = trecho[: fim.start()] if fim else trecho
+    cauda = trecho[fim.start():] if fim else ""
+    uf = None
+    m_cauda = re.match(r"^\s*[/(–—-]\s*([A-Za-z]{2})\b", cauda) or re.match(r"^\s*\(\s*([A-Za-z]{2})\s*\)", cauda)
+    if m_cauda and m_cauda.group(1).upper() in _UFS_VALIDAS:
+        uf = m_cauda.group(1).upper()
+    m_nome = re.match(r"^(.*?)[\s-]+([A-Z]{2})$", nome.strip())  # 'Videira SC', 'Videira-SC' (sigla em maiúsculas)
+    if m_nome and m_nome.group(2) in _UFS_VALIDAS and len(m_nome.group(1).strip()) >= 3:
+        nome, uf = m_nome.group(1), uf or m_nome.group(2)
+    nome = nome.strip(" -")
+    if len(nome) < 3 or len(nome.split()) > 7:
+        return None, uf
+    return _title_case_municipio(nome), uf
+
+
+def _extrair_generico(titulo: str, tenant: Tenant) -> tuple[str | None, str | None, str | None]:
+    """Título livre de banca ProSeleta: '<Tipo> [nº] NNN/AAAA - <ÓRGÃO>[ - UF|/UF]', 'Município de X (UF) Concurso ...',
+    'Secretaria de Saúde de X (UF) - 2026 Seleção ...', 'Processo Seletivo - Prefeitura de X SC', 'CONCURSO - NNN/AAAA - NOME/UF'.
+    A UF vem do título; sem ela, `tenant.uf_padrao` (banca de 1 UF). Só prefeitura/município/secretaria municipal de saúde
+    vira município; câmara, instituto, consórcio etc. voltam sem município (o runner pula)."""
+    resto = re.sub(r"^.{0,70}?\d{1,4}\s*/\s*\d{2,4}\s*-\s*", "", titulo, count=1)
+    m = _ENTIDADE_MUNICIPAL.search(resto)
+    if m:
+        municipio, uf = _municipio_uf_do_trecho(m.group("resto"))
+        if municipio is None:
+            return None, uf or tenant.uf_padrao, resto or None
+        tipo = _minusculo_sem_acento(m.group("tipo"))
+        orgao = f"Secretaria Municipal de Saúde de {municipio}" if tipo.startswith("secretaria") else f"Prefeitura Municipal de {municipio}"
+        return municipio, uf or tenant.uf_padrao, orgao
+    # sem palavra de entidade: só vale o formato 'NOME EM MAIÚSCULAS[/UF]' (ex.: 'SÃO PEDRO DA UNIÃO/MG') sem cara de órgão
+    sem_uf = re.sub(r"\s*[-/]\s*[A-Za-z]{2}\s*$", "", resto).strip()
+    m_uf = re.search(r"\s*[-/]\s*([A-Za-z]{2})\s*$", resto)
+    uf = m_uf.group(1).upper() if m_uf and m_uf.group(1).upper() in _UFS_VALIDAS else None
+    if sem_uf and sem_uf == sem_uf.upper() and not _NAO_MUNICIPIO.search(sem_uf) and len(sem_uf.split()) <= 6 and re.fullmatch(r"[A-ZÀ-Ý' ]+", sem_uf):
+        municipio = _title_case_municipio(sem_uf)
+        return municipio, uf or tenant.uf_padrao, f"Prefeitura Municipal de {municipio}"
+    return None, uf or tenant.uf_padrao, resto.strip(" -") or None
 
 
 def extrair_municipio_uf_orgao(titulo: str, tenant: Tenant) -> tuple[str | None, str | None, str | None]:
@@ -232,18 +314,7 @@ def extrair_municipio_uf_orgao(titulo: str, tenant: Tenant) -> tuple[str | None,
         return municipio, uf, orgao
 
     if tenant.formato_titulo == "generico":
-        # "<Tipo> [nº] NNN/AAAA - <ÓRGÃO>[ - UF|/UF]": a UF vem do fim do título (ou do padrão do tenant); só prefeitura vira município.
-        resto = re.sub(r"^.*?\d{1,4}\s*/\s*\d{4}\s*-\s*", "", titulo)
-        m_uf = re.search(r"\s*[-/]\s*([A-Za-z]{2})\s*$", resto)
-        uf = m_uf.group(1).upper() if m_uf else tenant.uf_padrao
-        if m_uf:
-            resto = resto[: m_uf.start()]
-        resto = resto.strip(" -")
-        m_prefeitura = re.match(r"^(?:Prefeitura|Munic[ií]pio)(?:\s+Municipal)?(?:\s+da\s+Est[âa]ncia\s+[A-Za-zÀ-ú]+)?(?:\s+(?:de|do|da|DE|DO|DA))?\s+(.+)$", resto, re.I)
-        if not m_prefeitura:
-            return None, uf, resto or None
-        municipio = _title_case_municipio(re.sub(r"\s*/\s*[A-Za-z]{2}$", "", m_prefeitura.group(1)).strip())
-        return municipio, uf, f"Prefeitura Municipal de {municipio}"
+        return _extrair_generico(titulo, tenant)
 
     if tenant.formato_titulo == "univali":
         match = re.search(r"Munic[ií]pio de (.+?)\s*$", titulo)
@@ -280,6 +351,8 @@ def listar_processos_abertos(html: str, tenant: Tenant | str, *, em_abertos: boo
             if a.get_text(strip=True) and a["href"] not in vistos:
                 vistos.add(a["href"])
                 links.append(a)
+    if not links:  # layout em cartões (ex.: Selecon-MT): <a class="lista-concurso"> com .texto_cliente e "Inscrições de <b>..</b> a <b>..</b>"
+        return _listar_processos_cartoes(soup, tenant, em_abertos)
     for link in links:
         match_id = re.match(r"^/informacoes/(\d+)/?$", link.get("href", ""))
         if not match_id:
@@ -324,6 +397,60 @@ def listar_processos_abertos(html: str, tenant: Tenant | str, *, em_abertos: boo
             )
         )
     return itens
+
+
+
+def _listar_processos_cartoes(soup: BeautifulSoup, tenant: Tenant, em_abertos: bool) -> list[ItemListagemTenant]:
+    itens: list[ItemListagemTenant] = []
+    vistos: set[int] = set()
+    for link in soup.select('a.lista-concurso[href^="/informacoes/"]'):
+        match_id = re.match(r"^/informacoes/(\d+)/?$", link.get("href", ""))
+        if not match_id or int(match_id.group(1)) in vistos:
+            continue
+        vistos.add(int(match_id.group(1)))
+        titulo_el = link.select_one(".texto_cliente")
+        titulo = re.sub(r"\s+", " ", (titulo_el or link).get_text(" ", strip=True))
+        texto = re.sub(r"\s+", " ", link.get_text(" ", strip=True))
+        m_edital = re.search(r"Edital n[ºo°]\s*(\S+)", texto)
+        m_insc = re.search(r"Inscri[çc][õo]es de\s*(\d{2}/\d{2}/\d{4})\s*a\s*(\d{2}/\d{2}/\d{4})", texto)
+        municipio, uf, orgao = extrair_municipio_uf_orgao(titulo, tenant)
+        itens.append(
+            ItemListagemTenant(
+                tenant=tenant.chave,
+                processo_id=int(match_id.group(1)),
+                url=f"{tenant.base_url}/informacoes/{match_id.group(1)}/",
+                titulo=titulo,
+                tipo=titulo.split(" - ")[0] if " - " in titulo else None,
+                numero_edital=m_edital.group(1) if m_edital else _extrair_numero_edital_titulo(titulo),
+                inscricoes_inicio=_parsear_data(m_insc.group(1)) if m_insc else None,
+                inscricoes_fim=_parsear_data(m_insc.group(2)) if m_insc else None,
+                qtde_total=None,
+                municipio=municipio,
+                uf=uf,
+                orgao=orgao,
+                em_abertos=em_abertos,
+            )
+        )
+    return itens
+
+
+def cargo_medico_do_titulo(titulo: str) -> str | None:
+    """Tenants cujo detalhe não traz tabela de cargos (Selecon-MT: só PDF) mas cujo título já diz o cargo
+    ('Concurso Público - Edital nº 002/2026 - Médico da Estratégia Saúde da Família - ESF - Prefeitura Municipal de ...').
+    Devolve o trecho do cargo médico entre o número do edital e o órgão; None se o título não nomeia um cargo médico."""
+    resto = re.sub(r"^.{0,70}?\d{1,4}\s*/\s*\d{2,4}\s*-\s*", "", re.sub(r"\s+", " ", titulo), count=1)
+    partes = re.split(r"\s+[-–—]\s+", resto)
+    cargo: list[str] = []
+    for parte in partes:
+        if re.match(r"(?i)^(prefeitura|munic[ií]pio|secretaria|c[âa]mara)\b", parte):
+            break
+        if re.match(r"(?i)^(concurso|processo|sele[çc][ãa]o|edital)\b", parte):
+            continue
+        cargo.append(parte)
+    texto = " - ".join(cargo).strip()
+    from ..classificar_medico import eh_cargo_medico
+
+    return texto if texto and len(texto) <= 120 and eh_cargo_medico(texto) else None
 
 
 def mesclar_listagens(*listas: list[ItemListagemTenant]) -> list[ItemListagemTenant]:
