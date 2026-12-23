@@ -87,3 +87,16 @@ def eh_cargo_medico(cargo: str | None) -> bool:
         return False
 
     return any(raiz in normalizado for raiz in _ESPECIALIDADES_SEM_PREFIXO)
+
+
+_APOIO_NA_PRIMEIRA_PALAVRA = ("tecnic", "auxiliar", "assistente", "tecnolog", "atendente")
+
+
+def eh_medico_para_coleta(cargo: str | None) -> bool:
+    """`eh_cargo_medico` + corte dos cargos de apoio que só casam por uma raiz de especialidade ("Técnico em Imobilização
+    Ortopédica", "Auxiliar de Radiologia"): os coletores de banca em lote (ProSeleta, ACT) usam esta para não gravar
+    a lista inteira de cargos de nível técnico de um edital grande. Não altera `eh_cargo_medico` (espelhada no lado TS)."""
+    if not eh_cargo_medico(cargo):
+        return False
+    primeira = _normalizar(cargo or "").split(" ")[0]
+    return not primeira.startswith(_APOIO_NA_PRIMEIRA_PALAVRA)

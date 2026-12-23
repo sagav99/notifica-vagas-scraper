@@ -21,6 +21,12 @@ on:
       ufs:
         description: "UFs a rodar (padrão: SC PR RS)"
         default: "SC PR RS"
+      ufs_expansao:
+        description: "Expansão (2026-12-23, SIGPub com busca por matéria): UFs separadas por espaço, de RJ GO PB AM PE CE PA AL RN RR. Vazio = não roda (o cron nunca as roda)"
+        default: ""
+      max_gemini_expansao:
+        description: "Teto de chamadas Gemini por UF da expansão (padrão 5; somar com o resto na cota diária!)"
+        default: "5"
 
 # Trava global: no máximo 1 workflow pesado de Gemini por vez.
 concurrency:
@@ -30,7 +36,7 @@ concurrency:
 jobs:
   diarios-sul:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150  # a expansão leva ~10 min por UF (limite do diariomunicipal.com.br: 1 req/1,5 s); rodar no máx. 5-6 UFs por vez
     steps:
       - uses: actions/checkout@v4
 
@@ -67,3 +73,22 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_ORIGEM: diarios-sul
         run: python scripts/rodar_diarios_sul.py --uf RS --dias "${{ inputs.dias || '3' }}" --max-gemini "${{ inputs.max_gemini || '10' }}"
+
+      # Expansão (usuário, 2026-12-23): mesmo motor dos diários do Sul em outras UFs. Só roda por workflow_dispatch com `ufs_expansao`.
+      # ES, MT, MS, BA, PI, SE e RO NÃO entram: o diariomunicipal.com.br deles só publica a edição em PDF (busca por matéria devolve 0).
+      - name: Diários da expansão (UFs do input ufs_expansao)
+        if: ${{ always() && inputs.ufs_expansao != '' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_ORIGEM: diarios-sul
+          UFS_EXPANSAO: ${{ inputs.ufs_expansao }}
+          DIAS: ${{ inputs.dias || '3' }}
+          MAX_GEMINI: ${{ inputs.max_gemini_expansao || '5' }}
+        run: |
+          falhou=0
+          for uf in $UFS_EXPANSAO; do
+            python scripts/rodar_diarios_sul.py --uf "$uf" --dias "$DIAS" --max-gemini "$MAX_GEMINI" || { echo "::error::diário de $uf falhou"; falhou=1; }
+            sleep 60
+          done
+          exit $falhou

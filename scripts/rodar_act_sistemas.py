@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 import requests
 
 from notifica_vagas_scraper import db, ibge
-from notifica_vagas_scraper.classificar_medico import eh_cargo_medico
+from notifica_vagas_scraper.classificar_medico import eh_medico_para_coleta
 from notifica_vagas_scraper.fontes import act_sistemas as act
 from notifica_vagas_scraper.ufs import UFS_COLETA_BANCAS
 
@@ -62,7 +62,7 @@ def processar_edital(conn, fonte_id: str, tenant: str, item: act.ItemListagem, j
         print(f"  inscrição já encerrada ({fim}): {item.orgao}")
         return 0
 
-    medicos = [c for c in detalhe.cargos if eh_cargo_medico(c.nome)]
+    medicos = [c for c in detalhe.cargos if eh_medico_para_coleta(c.nome)]
     if not medicos:
         print(f"  sem cargo médico: {item.orgao} ({len(detalhe.cargos)} cargo(s))")
         return 0
@@ -127,9 +127,16 @@ def main(dry_run: bool) -> None:
     conn = db.conectar()
     try:
         total_geral = 0
+        tenants_com_falha: list[str] = []
         for tenant, cfg in act.TENANTS.items():
             nome_fonte = cfg["banca"]
-            itens = act.parse_listagem(_get(act.url_listagem(tenant)), tenant, act.ABAS_PADRAO)
+            try:
+                html_listagem = _get(act.url_listagem(tenant))
+            except requests.RequestException as exc:  # portal fora do ar/bloqueado (403 do Cloudflare ao runner): segue nos outros e falha no fim
+                print(f"{nome_fonte}: ERRO ao ler a listagem ({type(exc).__name__}: {exc})")
+                tenants_com_falha.append(tenant)
+                continue
+            itens = act.parse_listagem(html_listagem, tenant, act.ABAS_PADRAO)
             print(f"{nome_fonte}: {len(itens)} edital(is) com inscrição aberta ou prestes a abrir.")
             fonte_id = db.upsert_fonte(conn, nome=nome_fonte, url=cfg["base"], tipo="oficial", uf=cfg.get("uf", "SC"))
             if not dry_run:
@@ -147,6 +154,8 @@ def main(dry_run: bool) -> None:
         if dry_run:
             conn.rollback()
         print(f"\nOk. {total_geral} vaga(s) {'a gravar (dry-run)' if dry_run else 'processada(s)'}.")
+        if tenants_com_falha:
+            raise RuntimeError(f"Tenants ACT sem listagem: {', '.join(tenants_com_falha)}")
     except Exception:
         conn.rollback()
         raise

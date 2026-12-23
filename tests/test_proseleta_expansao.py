@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 import rodar_proseleta_sul as script
-from notifica_vagas_scraper.classificar_medico import eh_cargo_medico
+from notifica_vagas_scraper.classificar_medico import eh_cargo_medico, eh_medico_para_coleta
 from notifica_vagas_scraper.fontes import proseleta
 from notifica_vagas_scraper.fontes.proseleta import TENANTS
 from notifica_vagas_scraper.ufs import UFS_COLETA_BANCAS, UFS_EXPANSAO, UFS_PROJETO
@@ -133,6 +133,14 @@ def test_acaobahia_italva_rj():
     assert (itens[66].municipio, itens[66].uf) == ("Italva", "RJ")
     assert itens[66].inscricoes_fim == date(2026, 12, 29)
     assert {v.cargo for v in _medicos("acaobahia_detalhe_66.html")} >= {"Médico ESF", "Médico Clínico-Geral- Plantonista"}
+
+
+def test_coleta_nao_grava_cargo_tecnico_que_so_casa_por_raiz_de_especialidade():
+    tabela = proseleta.listar_vagas_tabela(_ler("acaobahia_detalhe_66.html"))
+    assert any(v.cargo == "Técnico em Imobilização Ortopédica" for v in tabela)
+    assert eh_cargo_medico("Técnico em Imobilização Ortopédica")  # a regra espelhada do site deixa passar...
+    assert not eh_medico_para_coleta("Técnico em Imobilização Ortopédica")  # ...a da coleta em lote não
+    assert eh_medico_para_coleta("Médico Pediatra — Plantonista") and eh_medico_para_coleta("Cardiologista")
 
 
 def test_icapto_sambaiba_ma():

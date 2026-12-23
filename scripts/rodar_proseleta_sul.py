@@ -36,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 import requests
 
 from notifica_vagas_scraper import db, ibge
-from notifica_vagas_scraper.classificar_medico import eh_cargo_medico
+from notifica_vagas_scraper.classificar_medico import eh_medico_para_coleta
 from notifica_vagas_scraper.fontes import proseleta
 from notifica_vagas_scraper.fontes.proseleta import Tenant
 from notifica_vagas_scraper.ufs import UFS_COLETA_BANCAS
@@ -135,7 +135,7 @@ def processar_processo(
         if fim is not None:
             item.inscricoes_inicio, item.inscricoes_fim = ini, fim
     tabela = proseleta.listar_vagas_tabela(html)
-    medicas = [v for v in tabela if eh_cargo_medico(v.cargo)]
+    medicas = [v for v in tabela if eh_medico_para_coleta(v.cargo)]
     if not tabela:  # detalhe sem tabela (ex.: Selecon-MT, só PDF): o título pode nomear o cargo médico do edital
         cargo_titulo = proseleta.cargo_medico_do_titulo(item.titulo)
         if cargo_titulo:
