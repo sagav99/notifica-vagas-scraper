@@ -32,35 +32,81 @@ jobs:
       - name: Instalar dependências
         run: pip install -e ".[dev]"
 
+      # Falhas por tenant/etapa ficam neste arquivo (uma linha cada) e vão para o
+      # resumo do passo final.
+      - name: Preparar registro de falhas
+        run: echo "FALHAS_ARQUIVO=$RUNNER_TEMP/falhas.txt" >> "$GITHUB_ENV"
+
       - name: Rodar testes
+        id: testes
+        continue-on-error: true
         run: pytest tests/test_proseleta_sul.py tests/test_act_sistemas.py tests/test_fhemig.py tests/test_fafipa.py
 
-      - name: ProSeleta (FURB, Objetiva, Univali, AvançaSP, ABCP, RM, IPELL, DOM)
+      # Bloqueados no Actions (HTTP 403 do Cloudflare ao IP de datacenter), FORA
+      # da lista desde 2026-12-23: objetiva, univali, avancasp, abcp.
+      - name: ProSeleta (FURB, RM, IPELL, DOM)
+        id: proseleta
         if: always()
+        continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
-          for t in furb objetiva univali avancasp abcp rmconcursos ipell institutodom; do
-            python scripts/rodar_proseleta_sul.py --tenant "$t" || echo "tenant $t falhou"
+          falhou=0
+          for t in furb rmconcursos ipell institutodom; do
+            python scripts/rodar_proseleta_sul.py --tenant "$t" || { echo "ProSeleta: tenant $t" >> "$FALHAS_ARQUIVO"; falhou=1; }
           done
+          exit $falhou
 
       - name: ACT Sistemas (Legalle, Tupy)
+        id: act
         if: always()
+        continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python scripts/rodar_act_sistemas.py
 
-      - name: FAFIPA e Instituto Fucap
-        if: always()
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: |
-          for t in fafipa fucap; do
-            python scripts/rodar_fafipa.py --tenant "$t" || echo "tenant $t falhou"
-          done
+      # FAFIPA e Instituto Fucap: FORA da lista desde 2026-12-23 (a página de
+      # bloqueio do Cloudflare chega sem concursos; o script dizia "layout mudou?").
 
       - name: FHEMIG (processos seletivos MG)
+        id: fhemig
         if: always()
+        continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python scripts/rodar_fhemig.py
+
+      - name: Resumo das etapas (falha o job se algo falhou)
+        if: always()
+        env:
+          RESULT_TESTES: ${{ steps.testes.outcome }}
+          RESULT_PROSELETA: ${{ steps.proseleta.outcome }}
+          RESULT_ACT: ${{ steps.act.outcome }}
+          RESULT_FHEMIG: ${{ steps.fhemig.outcome }}
+        run: |
+          falhas=0
+          {
+            echo "## Coleta bancas do Sul: resumo das etapas"
+            echo
+            echo "| Etapa | Resultado |"
+            echo "|---|---|"
+            echo "| Testes | $RESULT_TESTES |"
+            echo "| ProSeleta (FURB, RM, IPELL, DOM) | $RESULT_PROSELETA |"
+            echo "| ACT Sistemas | $RESULT_ACT |"
+            echo "| FHEMIG | $RESULT_FHEMIG |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for r in "$RESULT_TESTES" "$RESULT_PROSELETA" "$RESULT_ACT" "$RESULT_FHEMIG"; do
+            if [ "$r" != "success" ]; then falhas=1; fi
+          done
+          if [ -s "$FALHAS_ARQUIVO" ]; then
+            {
+              echo
+              echo "### Tenants que falharam"
+              sed 's/^/- /' "$FALHAS_ARQUIVO"
+            } >> "$GITHUB_STEP_SUMMARY"
+            falhas=1
+          fi
+          if [ "$falhas" -ne 0 ]; then
+            echo "::error::Etapa(s) da coleta do Sul falharam: veja o resumo do job"
+            exit 1
+          fi

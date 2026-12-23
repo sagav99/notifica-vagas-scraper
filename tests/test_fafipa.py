@@ -23,3 +23,22 @@ def test_pagina_de_pinhais_cargos_prazo_local_e_edital():
 def test_situacao_lida():
     c = fafipa.interpretar_pagina((FIX / "concurso_4240.html").read_text(), 4240, "u")
     assert c.situacao and "abertas" in c.situacao.lower()
+
+
+def test_baixar_distingue_bloqueio_de_layout_mudou(monkeypatch):
+    """Página de bloqueio do Cloudflare não pode virar '0 concursos (layout mudou?)'."""
+    import pytest
+    import rodar_fafipa as script
+
+    class Resp:
+        def __init__(self, status_code, text):
+            self.status_code, self.text = status_code, text
+
+    monkeypatch.setattr(script.requests, "get", lambda *a, **k: Resp(403, "<html>Just a moment...</html>"))
+    with pytest.raises(RuntimeError, match="bloqueada"):
+        script.baixar("https://fafipa.selecao.net.br/")
+    monkeypatch.setattr(script.requests, "get", lambda *a, **k: Resp(403, "x" * 5000))
+    with pytest.raises(RuntimeError, match="HTTP 403"):
+        script.baixar("https://fafipa.selecao.net.br/")
+    monkeypatch.setattr(script.requests, "get", lambda *a, **k: Resp(200, "<html>ok</html>"))
+    assert script.baixar("u") == "<html>ok</html>"
