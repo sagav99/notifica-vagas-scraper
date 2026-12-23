@@ -1,0 +1,939 @@
+
+
+
+    <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+                    <meta charset="iso-8859-1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>ITAME</title>
+    <meta name="description" content="" />
+    <meta name="keywords" content="Processos seletivos, concursos pï¿½blicos, vestibular" />
+    <meta name="author" content="Impacta Soluï¿½ï¿½es Web | Software ProSeleta" /> 
+        
+
+    <script src="/static/js/jquery-2.1.3.min.js"></script>
+    <script src="/static/js/jquery-ui-1.11.2.custom/jquery-ui.js"></script>
+    <script src="/static/js/php.default.min.js"></script>
+    <script src="/static/js/jquery.maskedinput.min.js"></script>
+    <script src="/static/js/jquery.price_format.2.0.min.js"></script>
+    <script src="/static/js/jquery.validate.min.js"></script>
+    <script src="/static/js/jquery.validate.extra.js"></script>
+    <script src="/static/js/util.js?ver=202005101713"></script>
+
+    
+    
+    <!-- jQuery UI -->
+    <link rel="stylesheet" media="screen" href="/static/js/jquery-ui-1.11.2.custom/jquery-ui.min.css" /> 
+
+    <link href='//fonts.googleapis.com/css?family=Exo+2:700,500italic,400,500,200italic,800,200,700italic,300italic,600italic,600,300,800italic,400italic' rel='stylesheet' type='text/css'>
+    <link type="text/css" media="screen" rel="stylesheet" href="/static/candidatos/site.css?ver=202610231000" />     <link type="text/css" media="all" rel="stylesheet" href="/static/texto.css" />
+    <link type="text/css" media="print" rel="stylesheet" href="/static/candidatos/imprimir.css" />
+    <link type="text/css" media="screen" rel="stylesheet" href="/static/candidatos/responsivo.css?ver=202609141200" />
+
+            <link type="text/css" media="all" rel="stylesheet" href="/static/clientes/itame.selecao.net.br/site.css?ver=202611171200" />
+    
+    
+          <!-- Google tag (gtag.js) -->
+            <script async src="https://www.googletagmanager.com/gtag/js?id=G-13PDJ2FXPF"></script>
+      <script>
+          
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          
+          gtag('config', 'G-13PDJ2FXPF');
+      </script>
+      
+        
+        
+    
+    
+    <link type="text/css" media="screen" rel="stylesheet" href="/static/candidatos/govbr.css?ver=202307251410" /> 
+    <!-- Rybena -->
+    </head>
+<body class="concurso40">
+    
+    
+    
+            <header id="TopoMobile">
+
+    <div class="logo-wrapper">
+        <a href="https://www.itame.com.br/">
+            <img src="/uploads/807/configs/cd087d749c83d0785ba1dccc2c8deb34.png"
+                alt="ITAME" class="logo" style="max-height: 115px"/>
+        </a>
+    </div>
+
+    <div class="menu-fix-clear" id="menuMobileWrapper">
+        <ul class="menu-wrapper">
+            
+                         <form action="/login/" method="post" autocomplete="off" class="form-top">
+            <h3 class="menu-title">Acessar Área do Candidato:</h3>
+            <input type="text" name="login" id="tl-login" value="" class="texto mascara cpf item" placeholder="CPF"/>
+
+            <button type="submit" class="login-top-btn item">Entrar</button>
+
+                    <a href="/login/esqueci/" class="esqueci-mobile">Esqueci a minha senha</a>
+            </form>                
+
+                <h3 class="menu-title">Menu:</h3>
+                <li class="menu-item">
+                    <a href="https://www.itame.com.br/">Início</a>
+                </li>
+                
+                
+                            
+                        <div id="menuMobileCategorias">
+
+            </div>
+
+            
+            <form action="/index/todos/" name="formBuscaConcurso" method="get" class="barra-pesquisa-wrapper">
+                <h3 class="menu-title">Busca:</h3>
+                <input type="text" name="busca" placeholder="Busca..." class="texto search">
+                <button type="submit" class="button">Buscar</button>
+            </form>
+
+
+        </ul>
+    </div>
+
+    <div class="menu-btn-container" id="menu-mobile">
+        <h3 class="menu-indicador">Menu</h3>
+        <button class="btn-wrapper">
+            <i></i>
+            <i></i>
+            <i></i>
+        </button>
+    </div>
+</header>    
+        
+    <div id="Topo" class="naoimprimir">
+
+        <div class="Conteudo">
+
+                        
+                <div id="Logo">
+                    <h1><a href="https://www.itame.com.br/"><img
+                                src="/uploads/807/configs/cd087d749c83d0785ba1dccc2c8deb34.png"
+                                alt="ITAME" style="max-height: 115px"/></a></h1>
+                </div>
+
+            
+            
+                <div id="DadosEmpresa">
+                    <p><b>ITAME</b></p>
+                    <p class="contatos"></p>
+                                    </div>
+
+                <div id="TopLogin" class="">
+                    <div class="item botoes" style="margin: 20px 0px 0px 70px;float: right;">
+                        <a href="/painel/" >
+                            <span class="btn-areacandidato">
+                                <svg style="width: 30px;padding: 5px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.2" stroke="currentColor" class="w-6 h-6">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                Área do Candidato
+                            </span>
+                        </a>
+                    </div>                    
+                </div>
+
+            
+        </div>
+
+    </div>
+
+    
+    <script>
+        $('#menu-mobile').click(function() {
+            this.classList.toggle('abrir')
+            $('#menuMobileWrapper').toggleClass('abrir');
+        })
+    </script>
+
+
+  <div class="bgConcurso"></div>
+
+<div class="Miolo">
+    
+    <h2 class="tituloPagina"><span>Concursos</span></h2>
+
+    <div id="pgInformacoes">
+
+        <div id="TopoInformacoes">
+
+            <div class="imagem">
+                <span class="helper"></span>
+                
+                                    <img class="logomarca-cliente" src="/uploads/807/clientes/09c918a4-31e2-41dd-9342-cbbc4878d16f.png" style="max-height:77px; max-width: 92px;"/>
+                
+            </div>
+            <div class="dados">
+                <p class="tipo">Concurso Público</p>
+                                    <h2>Concurso Público - 01/2026 - MUNICÍPIO DE CORUMBAÍBA</h2>
+                                                                        <p class="periodoInscricoes">Inscrições de 
+                        <b>04/01/2027</b> a 
+                        <b>26/01/2027</b>
+                    </p>
+                                                        
+            </div>
+            <!-- 1030845 -->
+            <!-- 2982044 -->
+
+
+            
+            <div class="botoes" align="center">
+                                    
+                                                                </div>
+            
+            
+        </div>
+
+        <div class="blocoPadrao" id="blocoInformacoesGerais">
+            <h3><span>Informações Gerais</span></h3>
+            <div class="dados">
+                                                                                <p><b>Edital:</b> 01/2026 de <span>23/11/2026<span></p>
+                                                    
+                                                            <p class="insc">
+                            <b>Inscrições:</b>
+                                                            04/01/2027 10:00 a 26/01/2027 23:59
+                                                                                </p>
+                                                                                    <p class="pedidos-isencao"><b>Pedidos de Isenção:</b>
+                                                    04/01/2027 10:00 a 10/01/2027 23:59</p>
+                                                                                    <p class="situacaoConcurso"><b>Situação:</b> Em andamento</p>
+                                
+                
+                                
+                                <div class="texto" style="padding-top:10px">
+                    <h4>A divulgação do edital regulamento e demais atos referentes ao concurso público dar-se-á por editais ou avisos publicados no placar da prefeitura e nos sites <a href="http://www.itame.com.br/" target="_blank">www.itame.com.br</a> e <a href="http://www.corumbaiba.go.gov.br/" target="_blank">www.corumbaiba.go.gov.br</a>, quando for o caso, serão ainda publicados no diário oficial do estado e jornal de grande circulação.</h4><p><br></p>
+                </div>
+                                
+            </div>
+        </div>
+
+        
+            <div class="blocoPadrao" id="blocoPublicacoes">
+        <h3><span>Publicações</span></h3>
+        <div class="dados total1">
+
+                                    
+            
+                <ul>
+                    
+                                                    <br>
+                            <div style="border-bottom:1px solid #e5e5e5;padding:15px;">
+                                <h4 style="color:#666;font-size:16px;text-transform:uppercase;">EDITAIS</h4>
+                                <p></p>
+                            </div>
+                        
+                                                                                    
+                                                                                                
+                                <li class="pdf"
+                                    style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+
+                                    <a style="flex:1;min-width:0;display:block;word-break:break-word;" data-astv="EDITAL 01 - ABERTURA E REGULAMENTO"
+                                                                                    href="https://anexos-r2.selecao.net.br/uploads/807/concursos/40/anexos/1889a0de-17d2-4177-838d-4f41841413e0.pdf"
+                                        target="_blank"
+                                            >
+                                        EDITAL 01 - ABERTURA E REGULAMENTO
+                                        <span>
+                                                                                            
+                                                                                    </span>
+                                    </a>
+
+                                    <span style="white-space:nowrap;display:flex;gap:10px;align-items:center;flex:0 0 auto;margin-left:auto;">
+                                                                            </span>
+                                </li>
+                                                    
+                                    </ul>
+
+            
+        </div>
+    </div>
+
+
+<script>
+    function openTab(evt, tabName) {
+        var i, x, tablinks;
+        x = document.getElementsByClassName("tab");
+
+        for (i = 0; i < x.length; i++) {
+            x[i].style.display = "none";
+        }
+
+        tablinks = document.getElementsByClassName("tablink");
+        for (i = 0; i < tablinks.length; i++) {
+            tablinks[i].className = tablinks[i].className.replace(" aba-active ", "");
+        }
+
+        evt.currentTarget.className += " aba-active ";
+        document.getElementById(tabName).style.display = "block";
+    }
+</script>
+                            <div class="blocoPadrao" id="blocoEventos">
+    <h3><span>Cronograma</span></h3>
+    <div class="dados">
+        <table class="tabela">
+                        <tbody>
+            <tr class="impar">
+            <td class="evento">Publicação do Extrato do Edital de abertura no Diário Oficial do Estado, Jornal de circulação e Placar da Prefeitura</td>
+            <td class="data">23/11/2026 &nbsp; </td>
+        </tr>
+            <tr class="par">
+            <td class="evento">Prazo final para impugnação do edital regulamento</td>
+            <td class="data">25/11/2026 &nbsp; </td>
+        </tr>
+            <tr class="impar">
+            <td class="evento">Remessa do Edital Regulamento, publicações, leis, certidões e documentos do concurso para o TRIBUNAL DE CONTAS DOS MUNICÍPIOS - TCM</td>
+            <td class="data">26/11/2026 &nbsp; </td>
+        </tr>
+            <tr class="par">
+            <td class="evento">Período para inscrições</td>
+            <td class="data">04/01/2027 a 26/01/2027 &nbsp; </td>
+        </tr>
+            <tr class="impar">
+            <td class="evento">Prazo para solicitação de isenção do pagamento da taxa de inscrição</td>
+            <td class="data">04/01/2027 a 10/01/2027 &nbsp; </td>
+        </tr>
+            <tr class="par">
+            <td class="evento">Divulgação do indeferimento dos pedidos de isenção da taxa de inscrição</td>
+            <td class="data">13/01/2027 &nbsp; </td>
+        </tr>
+            <tr class="impar">
+            <td class="evento">Julgamento dos recursos contra o indeferimento do pedido de isenção da taxa de inscrição</td>
+            <td class="data">22/01/2027 &nbsp; </td>
+        </tr>
+            <tr class="par">
+            <td class="evento">Prazo final para envio do laudo médico para os candidatos PcD?s</td>
+            <td class="data">26/01/2027 &nbsp; </td>
+        </tr>
+            <tr class="impar">
+            <td class="evento">Último dia para pagamento do boleto referente à taxa de inscrição para todos os candidatos</td>
+            <td class="data">28/01/2027 &nbsp; </td>
+        </tr>
+            <tr class="par">
+            <td class="evento">Homologação das inscrições deferidas com lista dos candidatos PcD e condição especial para realização das provas</td>
+            <td class="data">17/02/2027 &nbsp; </td>
+        </tr>
+            <tr class="impar">
+            <td class="evento">Julgamento dos Recursos contra a lista de homologação dos candidatos inscritos e contra o indeferimento de condições especiais</td>
+            <td class="data">25/02/2027 &nbsp; </td>
+        </tr>
+            <tr class="par">
+            <td class="evento">Divulgação dos locais e horários para realização das provas objetivas</td>
+            <td class="data">01/03/2027 &nbsp; </td>
+        </tr>
+            <tr class="impar">
+            <td class="evento">Realização das provas objetivas para todos os cargos e da prova de redação para os cargos de PROFESSOR. OBS: em razão da quantidade de inscritos as provas objetivas poderão ser realizadas também no dia 06/03/2027 (Sábado) ? conforme item 9.1 do edital regulamento</td>
+            <td class="data">07/03/2027 &nbsp; </td>
+        </tr>
+            <tr class="par">
+            <td class="evento">Divulgação dos gabaritos preliminares das provas objetivas</td>
+            <td class="data">09/03/2027 &nbsp; </td>
+        </tr>
+            <tr class="impar">
+            <td class="evento">Divulgação do Julgamento de recursos contra os gabaritos preliminares</td>
+            <td class="data">26/03/2027 &nbsp; </td>
+        </tr>
+            <tr class="par">
+            <td class="evento">Divulgação dos resultados preliminares das provas objetivas (1ª etapa), divulgação dos candidatos que terão a prova de redação corrigidas, convocação para a prova prática (2ª etapa), convocação para a prova de aptidão física (2ª etapa) e convocação para a prova de títulos para os cargos de PROFESSOR (3ª etapa)</td>
+            <td class="data">30/03/2027 &nbsp; </td>
+        </tr>
+            <tr class="impar">
+            <td class="evento">Período para solicitação de adequação na prova de aptidão física para os candidatos PcD?s</td>
+            <td class="data">31/03/2027 a 04/04/2027 &nbsp; </td>
+        </tr>
+            <tr class="par">
+            <td class="evento">Período provável de realização do curso de formação inicial e continuada para o cargo de AGENTE COMUNITÁRIO DE SAÚDE (2ª etapa)</td>
+            <td class="data">31/03/2027 a 30/04/2027 &nbsp; </td>
+        </tr>
+            <tr class="impar">
+            <td class="evento">Período para envio dos documentos referentes à prova de títulos para os cargos de PROFESSOR ? TODAS AS DISCIPLINAS (3ª etapa)</td>
+            <td class="data">31/03/2027 a 06/04/2027 &nbsp; </td>
+        </tr>
+            <tr class="par">
+            <td class="evento">Julgamento dos recursos contra os resultados preliminares das provas objetivas</td>
+            <td class="data">09/04/2027 &nbsp; </td>
+        </tr>
+            <tr class="impar">
+            <td class="evento">Realização da prova prática para o cargo OPERADOR DE MÁQUINAS PESADAS (2ª etapa)</td>
+            <td class="data">17/04/2027 a 18/04/2027 &nbsp; </td>
+        </tr>
+            <tr class="par">
+            <td class="evento">Realização da prova de aptidão física para o cargo de GARI (2ª etapa)</td>
+            <td class="data">17/04/2027 a 18/04/2027 &nbsp; </td>
+        </tr>
+            <tr class="impar">
+            <td class="evento">Divulgação do resultado preliminar da prova de redação para os cargos de PROFESSOR (2ª etapa)</td>
+            <td class="data">19/04/2027 &nbsp; </td>
+        </tr>
+            <tr class="par">
+            <td class="evento">Julgamento dos recursos contra o resultado preliminar da prova de redação para os cargos de PROFESSOR (2ª etapa)</td>
+            <td class="data">29/04/2027 &nbsp; </td>
+        </tr>
+            <tr class="impar">
+            <td class="evento">Divulgação do resultado preliminar da prova prática e da prova de aptidão física (2ª etapa)</td>
+            <td class="data">05/05/2027 &nbsp; </td>
+        </tr>
+            <tr class="par">
+            <td class="evento">Divulgação do resultado preliminar da prova de títulos (3ª etapa)</td>
+            <td class="data">05/05/2027 &nbsp; </td>
+        </tr>
+            <tr class="impar">
+            <td class="evento">Julgamento dos recursos contra o resultado preliminar da prova e prova de aptidão física (2ª etapa)</td>
+            <td class="data">18/05/2027 &nbsp; </td>
+        </tr>
+            <tr class="par">
+            <td class="evento">Julgamento dos recursos contra o resultado preliminar da prova de títulos (3ª etapa)</td>
+            <td class="data">18/05/2027 &nbsp; </td>
+        </tr>
+            <tr class="impar">
+            <td class="evento">Divulgação dos resultados finais e classificação final dos aprovados, de acordo com o ponto de corte previsto no item 2.1 deste edital</td>
+            <td class="data">21/05/2027 &nbsp; </td>
+        </tr>
+            <tr class="par">
+            <td class="evento">Julgamento dos recursos contra os resultados finais e divulgação da lista final dos aprovados, para fins de homologação</td>
+            <td class="data">27/05/2027 &nbsp; </td>
+        </tr>
+            <tr class="impar">
+            <td class="evento">Data prevista para homologação dos resultados finais</td>
+            <td class="data">01/06/2027 &nbsp; </td>
+        </tr>
+                </tbody>
+        </table>
+    </div>
+</div>
+<style>
+    #blocoEventos .evento { text-align: justify; }
+    #blocoEventos .destaque { font-weight: bold; font-size: medium; width:70%; }
+    #blocoEventos .data { text-align:center; width:30%; font-size:90%; }
+
+</style>        
+                                            <div class="blocoPadrao" id="blocoListaVagas">
+    <h3><span>Vagas</span></h3>
+
+                        
+            <div class="dados total41">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="cargo">Vaga</th>
+                            <th class="qtde">Qtde.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                                            <tr class="par">
+                            <td class="cargo">
+                                AGENTE ADMINISTRATIVO
+                                                            </td>
+                            <td class="qtde">
+                                                                    19
+                                                                           + 60 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                AGENTE COMUNITÁRIO DE SAÚDE (ACS) – UBS I – GABRIEL DA SILVA ALVES (Setor Sul I e II, Serra da Galga e Vila Amorim, Simon Bolivar I e II, Setor Central, Itambé e Vila da Prata e Lago Bonito, Ponte Quinca Mariano e Fazendas Adjacentes)
+                                                            </td>
+                            <td class="qtde">
+                                                                    2
+                                                                           + 7 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                AGENTE COMUNITÁRIO DE SAÚDE (ACS) – UBS II – VILA NOVA (POSTO VILA NOVA) (Aeroporto I e II, Boa Vista e Flamboyant, Vila Nova, Manuel Felipe, Setor Industrial, Areião e Fazendas Adjacentes)
+                                                            </td>
+                            <td class="qtde">
+                                                                    2
+                                                                           + 7 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                AGENTE DE VIGILÂNCIA
+                                                            </td>
+                            <td class="qtde">
+                                                                    4
+                                                                           + 12 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                AUXILIAR ADMINISTRATIVO
+                                                            </td>
+                            <td class="qtde">
+                                                                    14
+                                                                           + 45 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                AUXILIAR DE OBRAS E SERVIÇOS
+                                                            </td>
+                            <td class="qtde">
+                                                                    9
+                                                                           + 30 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                AUXILIAR DE SAÚDE BUCAL
+                                                            </td>
+                            <td class="qtde">
+                                                                    4
+                                                                           + 12 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                AUXILIAR DE SERVIÇOS EDUCACIONAIS
+                                                            </td>
+                            <td class="qtde">
+                                                                    9
+                                                                           + 30 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                AUXILIAR DE SERVIÇOS GERAIS
+                                                            </td>
+                            <td class="qtde">
+                                                                    14
+                                                                           + 45 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                BIOMÉDICO
+                                                            </td>
+                            <td class="qtde">
+                                                                    3
+                                                                           + 8 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                CUIDADOR DE IDOSOS
+                                                            </td>
+                            <td class="qtde">
+                                                                    4
+                                                                           + 12 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                ELETRICISTA
+                                                            </td>
+                            <td class="qtde">
+                                                                    2
+                                                                           + 6 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                ENCANADOR
+                                                            </td>
+                            <td class="qtde">
+                                                                    1
+                                                                           + 3 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                ENFERMEIRO
+                                                            </td>
+                            <td class="qtde">
+                                                                    7
+                                                                           + 24 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                ENGENHEIRO AMBIENTAL
+                                                            </td>
+                            <td class="qtde">
+                                                                    1
+                                                                           + 3 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                FARMACÊUTICO-BIOQUÍMICO
+                                                            </td>
+                            <td class="qtde">
+                                                                    1
+                                                                           + 3 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                FISCAL DE POSTURAS, EDIFICAÇÕES E MEIO AMBIENTE
+                                                            </td>
+                            <td class="qtde">
+                                                                    2
+                                                                           + 6 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                FISCAL DE TRIBUTOS
+                                                            </td>
+                            <td class="qtde">
+                                                                    2
+                                                                           + 6 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                FISIOTERAPEUTA
+                                                            </td>
+                            <td class="qtde">
+                                                                    3
+                                                                           + 9 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                FONOAUDIÓLOGO
+                                                            </td>
+                            <td class="qtde">
+                                                                    1
+                                                                           + 3 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                GARI
+                                                            </td>
+                            <td class="qtde">
+                                                                    12
+                                                                           + 39 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                            </tbody>
+                </table>
+                <table style="float:right">                 
+                    <thead>
+                        <tr>
+                            <th class="cargo">Vaga</th>
+                            <th class="qtde">Qtde.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                MÉDICO
+                                                            </td>
+                            <td class="qtde">
+                                                                    3
+                                                                           + 9 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                MÉDICO - PSF
+                                                            </td>
+                            <td class="qtde">
+                                                                    2
+                                                                           + 6 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                MÉDICO CLÍNICO GERAL/ ESF RURAL
+                                                            </td>
+                            <td class="qtde">
+                                                                    1
+                                                                           + 3 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                MÉDICO VETERINÁRIO
+                                                            </td>
+                            <td class="qtde">
+                                                                    2
+                                                                           + 6 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                MOTORISTA DE VEÍCULOS PESADOS (CATEGORIA D)
+                                                            </td>
+                            <td class="qtde">
+                                                                    7
+                                                                           + 24 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                NUTRICIONISTA
+                                                            </td>
+                            <td class="qtde">
+                                                                    2
+                                                                           + 6 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                ODONTÓLOGO
+                                                            </td>
+                            <td class="qtde">
+                                                                    2
+                                                                           + 6 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                OFICIAL DE OBRAS E SERVIÇOS
+                                                            </td>
+                            <td class="qtde">
+                                                                    4
+                                                                           + 15 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                OFICIAL DE SERVIÇOS GERAIS
+                                                            </td>
+                            <td class="qtde">
+                                                                    3
+                                                                           + 8 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                OPERADOR DE MÁQUINAS PESADAS
+                                                            </td>
+                            <td class="qtde">
+                                                                    2
+                                                                           + 6 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                PROFESSOR EDUCAÇÃO FÍSICA
+                                                            </td>
+                            <td class="qtde">
+                                                                    1
+                                                                           + 3 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                PROFESSOR HISTÓRIA
+                                                            </td>
+                            <td class="qtde">
+                                                                    1
+                                                                           + 3 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                PROFESSOR LETRAS – PORTUGUÊS/ INGLÊS
+                                                            </td>
+                            <td class="qtde">
+                                                                    1
+                                                                           + 3 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                PROFESSOR MATEMÁTICA
+                                                            </td>
+                            <td class="qtde">
+                                                                    1
+                                                                           + 3 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                PROFESSOR PEDAGOGIA/NORMAL SUPERIOR/EDUCAÇÃO INFANTIL
+                                                            </td>
+                            <td class="qtde">
+                                                                    11
+                                                                           + 36 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                RECEPCIONISTA
+                                                            </td>
+                            <td class="qtde">
+                                                                    5
+                                                                           + 18 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                SERVENTE DE PEDREIRO
+                                                            </td>
+                            <td class="qtde">
+                                                                    3
+                                                                           + 9 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                SOLDADOR
+                                                            </td>
+                            <td class="qtde">
+                                                                    1
+                                                                           + 3 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="impar">
+                            <td class="cargo">
+                                TÉCNICO DE ENFERMAGEM
+                                                            </td>
+                            <td class="qtde">
+                                                                    14
+                                                                           + 45 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                    <tr class="par">
+                            <td class="cargo">
+                                TÉCNICO EM RADIOLOGIA
+                                                            </td>
+                            <td class="qtde">
+                                                                    4
+                                                                           + 12 Cadastro de Reserva
+                                                                                                                                </td>
+                        </tr>
+                                                                </tbody>
+                </table>
+            </div>
+            
+            
+        
+        <div class="texto" style="padding:0 40px">
+            
+        </div>
+        
+</div>
+<style>
+#blocoListaVagas .tipo1 table { width:100% }    
+</style>
+                        
+        
+                                
+        
+
+
+        <div align="right">
+            <a href="https://www.itame.com.br/" class="botao">Voltar</a>
+        </div>
+                
+    </div>
+</div>
+
+
+
+<div id="Rodape" class="naoimprimir">
+                
+        
+        <div class="ProSeleta">
+            <div class="Conteudo">
+                
+                <div class="info">
+                    <a href="https://www.itame.com.br/">Início</a>
+                                                                            </div>
+
+                
+                <div class="siteSeguro">
+                    <p>Site 100% Seguro</p>
+                </div>
+                
+            </div>
+        </div>
+
+        
+                    <div class="final">
+                <div class="Conteudo" >
+                    <div class="links">
+                        &copy; ITAME
+                                                                    </div>
+                                            <div class="DesenvolvimentoProSeleta">
+                            Desenvolvido por <a href="http://www.proseleta.com.br/" target="_blank">ProSeleta - Gestão de Processos Seletivos Online</a>
+                        </div>
+                                    </div>
+            </div>
+                    
+        </div>
+        
+    </div>
+    
+
+
+
+
+
+        <div vw class="enabled">
+        <div vw-access-button class="active"></div>
+        <div vw-plugin-wrapper>
+        <div class="vw-plugin-top-wrapper"></div>
+        </div>
+    </div>
+    
+    <style>
+        /* Ancorado em rem (escala no zoom e na fonte) e acima do WhatsApp; z-index alto
+           pra nao sumir atras do topo. */
+        div[vw].enabled { transform: none !important; }
+        div[vw].enabled div[vw-access-button] {
+            position: fixed !important;
+            right: 1rem !important;
+            bottom: 6rem !important;
+            top: auto !important;
+            left: auto !important;
+            z-index: 1000000 !important;
+        }
+        @media (max-width: 768px) {
+            div[vw].enabled div[vw-access-button] {
+                right: .75rem !important;
+                bottom: 5rem !important;
+            }
+        }
+    </style>
+    
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js" charset="UTF-8"></script>
+    <script>
+        try {
+            new window.VLibras.Widget('https://vlibras.gov.br/app');
+        } finally {
+        }
+    </script>
+
+
+
+</body>
+</html>
+
+
+<script>
+    
+    document.onkeyup=function(e){
+
+        if(e.which == 27){
+              $('#bannerConcurso').hide();
+        }
+
+    }   
+    
+    $( "#FechaBanner" ).click(function() {
+        $('#bannerConcurso').hide();
+    });
+    
+    var W = $("#ImgBanner").width();    
+    $("#BlocoBanner").css("width", W);
+    
+    $( document ).ready(function() {
+        $('#bannerConcurso').show();
+        var W = $("#ImgBanner").width();    
+        $("#BlocoBanner").css("width", W);
+    });   
+</script>

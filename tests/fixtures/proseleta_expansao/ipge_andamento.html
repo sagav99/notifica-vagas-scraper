@@ -1,0 +1,713 @@
+<style>
+.cliente { margin: 0 0 20px 0; padding: 15px; border-bottom: 1px solid #ddd; font-size: 28px; color: #777; text-align: center; }
+.cabecalhoConcurso { padding: 10px 20px; }
+.rodapeConcurso { padding: 20px; }
+</style>
+
+
+
+    <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+                    <meta charset="iso-8859-1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>INSTITUTO PROATIVA DE GESTAO EDUCACIONAL - IPGE</title>
+    <meta name="description" content="" />
+    <meta name="keywords" content="Processos seletivos, concursos pï¿½blicos, vestibular" />
+    <meta name="author" content="Impacta Soluï¿½ï¿½es Web | Software ProSeleta" /> 
+        
+
+    <script src="/static/js/jquery-2.1.3.min.js"></script>
+    <script src="/static/js/jquery-ui-1.11.2.custom/jquery-ui.js"></script>
+    <script src="/static/js/php.default.min.js"></script>
+    <script src="/static/js/jquery.maskedinput.min.js"></script>
+    <script src="/static/js/jquery.price_format.2.0.min.js"></script>
+    <script src="/static/js/jquery.validate.min.js"></script>
+    <script src="/static/js/jquery.validate.extra.js"></script>
+    <script src="/static/js/util.js?ver=202005101713"></script>
+
+    
+    
+    <!-- jQuery UI -->
+    <link rel="stylesheet" media="screen" href="/static/js/jquery-ui-1.11.2.custom/jquery-ui.min.css" /> 
+
+    <link href='//fonts.googleapis.com/css?family=Exo+2:700,500italic,400,500,200italic,800,200,700italic,300italic,600italic,600,300,800italic,400italic' rel='stylesheet' type='text/css'>
+    <link type="text/css" media="screen" rel="stylesheet" href="/static/candidatos/site.css?ver=202610231000" />     <link type="text/css" media="all" rel="stylesheet" href="/static/texto.css" />
+    <link type="text/css" media="print" rel="stylesheet" href="/static/candidatos/imprimir.css" />
+    <link type="text/css" media="screen" rel="stylesheet" href="/static/candidatos/responsivo.css?ver=202609141200" />
+
+            <link type="text/css" media="all" rel="stylesheet" href="/static/clientes/mqv.selecao.net.br/site.css?ver=202611171200" />
+    
+    
+          <!-- Google tag (gtag.js) -->
+            <script async src="https://www.googletagmanager.com/gtag/js?id=G-13PDJ2FXPF"></script>
+      <script>
+          
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          
+          gtag('config', 'G-13PDJ2FXPF');
+      </script>
+      
+        
+        
+    
+    
+    <link type="text/css" media="screen" rel="stylesheet" href="/static/candidatos/govbr.css?ver=202307251410" /> 
+    <!-- Rybena -->
+    </head>
+<body class="">
+    
+    
+    
+            <header id="TopoMobile">
+
+    <div class="logo-wrapper">
+        <a href="/">
+            <img src="/uploads/770/configs/6e76c8d6092ba18efadcdce84cb38b3a.png"
+                alt="INSTITUTO PROATIVA DE GESTAO EDUCACIONAL - IPGE" class="logo" style="max-height: 115px"/>
+        </a>
+    </div>
+
+    <div class="menu-fix-clear" id="menuMobileWrapper">
+        <ul class="menu-wrapper">
+            
+                         <form action="/login/" method="post" autocomplete="off" class="form-top">
+            <h3 class="menu-title">Acessar Área do Candidato:</h3>
+            <input type="text" name="login" id="tl-login" value="" class="texto mascara cpf item" placeholder="CPF"/>
+
+            <button type="submit" class="login-top-btn item">Entrar</button>
+
+                    <a href="/login/esqueci/" class="esqueci-mobile">Esqueci a minha senha</a>
+            </form>                
+
+                <h3 class="menu-title">Menu:</h3>
+                <li class="menu-item">
+                    <a href="/">Início</a>
+                </li>
+                                    <li class="menu-item">
+                                                    <a href="/conteudo/1001/">Banco de Provas</a>
+                                            </li>
+                                    <li class="menu-item">
+                                                    <a href="/conteudo/1000/">Fale Conosco</a>
+                                            </li>
+                
+                
+                            
+                        <div id="menuMobileCategorias">
+
+            </div>
+
+            
+            <form action="/index/todos/" name="formBuscaConcurso" method="get" class="barra-pesquisa-wrapper">
+                <h3 class="menu-title">Busca:</h3>
+                <input type="text" name="busca" placeholder="Busca..." class="texto search">
+                <button type="submit" class="button">Buscar</button>
+            </form>
+
+
+        </ul>
+    </div>
+
+    <div class="menu-btn-container" id="menu-mobile">
+        <h3 class="menu-indicador">Menu</h3>
+        <button class="btn-wrapper">
+            <i></i>
+            <i></i>
+            <i></i>
+        </button>
+    </div>
+</header>    
+                <div id="TopMenu">
+            <ul>
+                <li><a href="/">Início</a></li>
+
+                                    <li>
+                                                    <a href="/conteudo/1001/">Banco de Provas</a>
+                                            </li>
+                                    <li>
+                                                    <a href="/conteudo/1000/">Fale Conosco</a>
+                                            </li>
+                                                
+                            </ul>
+        </div>
+    
+    <div id="Topo" class="naoimprimir">
+
+        <div class="Conteudo">
+
+                        
+                <div id="Logo">
+                    <h1><a href="/"><img
+                                src="/uploads/770/configs/6e76c8d6092ba18efadcdce84cb38b3a.png"
+                                alt="INSTITUTO PROATIVA DE GESTAO EDUCACIONAL - IPGE" style="max-height: 115px"/></a></h1>
+                </div>
+
+            
+            
+                <div id="DadosEmpresa">
+                    <p><b>INSTITUTO PROATIVA DE GESTAO EDUCACIONAL - IPGE</b></p>
+                    <p class="contatos"></p>
+                                    </div>
+
+                <div id="TopLogin" class="">
+                    <div class="item botoes" style="margin: 20px 0px 0px 70px;float: right;">
+                        <a href="/painel/" >
+                            <span class="btn-areacandidato">
+                                <svg style="width: 30px;padding: 5px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.2" stroke="currentColor" class="w-6 h-6">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                Área do Candidato
+                            </span>
+                        </a>
+                    </div>                    
+                </div>
+
+            
+        </div>
+
+    </div>
+
+    
+    <script>
+        $('#menu-mobile').click(function() {
+            this.classList.toggle('abrir')
+            $('#menuMobileWrapper').toggleClass('abrir');
+        })
+    </script>
+
+<div id="MenuLateral" class="bgConcurso">
+    
+    <div class="Conteudo">
+        <div class="CategoriasConcursos">
+            <h3>                    Concursos:
+                             </h3>
+            <ul>
+                                                                <li >
+                    <a href="/index/abertos/">Inscrições Abertas</a>
+                </li>
+                                                    <li  class="ativo">
+                        <a href="/index/1/">Em andamento</a>
+                    </li>
+                                    <li >
+                        <a href="/index/2/">Homologado</a>
+                    </li>
+                                    <li >
+                        <a href="/index/3/">Finalizado</a>
+                    </li>
+                                    <li >
+                        <a href="/index/4/">Suspenso</a>
+                    </li>
+                                    <li >
+                        <a href="/index/5/">Cancelado</a>
+                    </li>
+                
+                
+            </ul>
+        </div>
+        <div class="BsucarConcurso">
+            <form action="/index/todos/" name="formBuscaConcurso" method="get">
+                <input type="text" name="busca" placeholder="Busca..." class="texto" style="width:140px;">
+                <button type="submit" class="botao preto">ok</button>
+            </form>
+        </div>
+
+        
+
+        
+    </div>
+</div>
+
+<div class="Miolo Index">
+
+        
+
+
+        
+    
+            <div class="listaConcursos">
+    <h2 class="tituloPagina" style="font-size:24px;">
+        <span>
+                            Concursos
+                                        -
+                        <b>Em andamento</b>
+        </span>
+    </h2>
+    <br>
+    
+    
+    <ul class="lista">
+                <li class="item">
+            <table>
+                <tr>
+                    <td class="col-1">
+                        <div class="imagem">
+                            <span class="helper"></span>
+                            <a href="/informacoes/28/" >
+                            <!--img src="/static/candidatos/img/teste-brasao.gif" /-->
+                                                            <img class="logomarca-cliente" src="/uploads/770/clientes/b96e1dce-a416-4361-be38-ccc90bebb5e2.png" style="max-height:77px; max-width: 92px;"/>
+                                                        </a>
+                        </div>
+                    </td>
+                    <td class="col-2">
+                        <div class="dados">
+                            <p class="tipo">Concurso Público </p>
+                            
+                                                            <h3><a href="/informacoes/28/" >CONCURSO PÚBLICO - 001/2026 - PREFEITURA MUNICIPAL DE SERRINHA</a></h3>
+                            
+                            
+                                                        <p class="edital"><span class="editaln">Edital nº</span> 001/2026</p>
+                                                                                                    <p class="inscricoes-info-mobile-only">Inscrições de 
+                                            <b>11/01/2027</b> a 
+                                            <b>28/02/2027</b>
+
+                                                                                    </p>
+                                
+                                                                                                    <p class="datasPedidosIsencao">Pedidos de Isenção de  
+                                        <b>11/01/2027</b> a 
+                                        <b>15/01/2027</b>
+
+                                                                            </p>
+                                                                                    </div>
+                    </td>
+                    <td class="col-3">
+                        <div class="vagas">
+                                                                                    <a href="/informacoes/28/" class="qtde" >
+                                                                    <span>Quantidade de Vagas</span>
+                                    <b>286</b>
+                                                                                                </a>
+                                                        <a href="/informacoes/28/" class="botao" >Mais Informações</a>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </li>
+                <li class="item">
+            <table>
+                <tr>
+                    <td class="col-1">
+                        <div class="imagem">
+                            <span class="helper"></span>
+                            <a href="/informacoes/24/" >
+                            <!--img src="/static/candidatos/img/teste-brasao.gif" /-->
+                                                            <img class="logomarca-cliente" src="/uploads/770/clientes/2fdff39a-baf5-4640-b4f8-ca8d1b36f06b.png" style="max-height:77px; max-width: 92px;"/>
+                                                        </a>
+                        </div>
+                    </td>
+                    <td class="col-2">
+                        <div class="dados">
+                            <p class="tipo">Concurso Público </p>
+                            
+                                                            <h3><a href="/informacoes/24/" >CONCURSO PÚBLICO - Nº 001/2026 - PREFEITURA MUNICIPAL DE TANQUINHO</a></h3>
+                            
+                            
+                                                        <p class="edital"><span class="editaln">Edital nº</span> Nº 001/2026</p>
+                                                                                                    <p class="inscricoes-info-mobile-only">Inscrições de 
+                                            <b>22/12/2026</b> a 
+                                            <b>04/02/2027</b>
+
+                                                                                            <a href="/informacoes/24/" ><span class="inscricoesabertas">Inscrições Abertas!</span></a>
+                                                                                    </p>
+                                
+                                                                                                    <p class="datasPedidosIsencao">Pedidos de Isenção de  
+                                        <b>22/12/2026</b> a 
+                                        <b>23/12/2026</b>
+
+                                                                            </p>
+                                                                                    </div>
+                    </td>
+                    <td class="col-3">
+                        <div class="vagas">
+                                                                                    <a href="/informacoes/24/" class="qtde" >
+                                                                    <span>Quantidade de Vagas</span>
+                                    <b>27</b>
+                                                                                                </a>
+                                                        <a href="/informacoes/24/" class="botao" >Mais Informações</a>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </li>
+                <li class="item">
+            <table>
+                <tr>
+                    <td class="col-1">
+                        <div class="imagem">
+                            <span class="helper"></span>
+                            <a href="/informacoes/27/" >
+                            <!--img src="/static/candidatos/img/teste-brasao.gif" /-->
+                                                            <img class="logomarca-cliente" src="/uploads/770/clientes/abbcc21f-f83e-4e2e-8588-68e8ac0da31d.png" style="max-height:77px; max-width: 92px;"/>
+                                                        </a>
+                        </div>
+                    </td>
+                    <td class="col-2">
+                        <div class="dados">
+                            <p class="tipo">Concurso Público </p>
+                            
+                                                            <h3><a href="/informacoes/27/" >CONCURSO PÚBLICO - 001/2026 - PREFEITURA MUNICIPAL DE CANAPI - AL</a></h3>
+                            
+                            
+                                                        <p class="edital"><span class="editaln">Edital nº</span> 001/2026</p>
+                                                                                                    <p class="inscricoes-info-mobile-only">Inscrições de 
+                                            <b>11/12/2026</b> a 
+                                            <b>11/01/2027</b>
+
+                                                                                            <a href="/informacoes/27/" ><span class="inscricoesabertas">Inscrições Abertas!</span></a>
+                                                                                    </p>
+                                
+                                                                                                    <p class="datasPedidosIsencao">Pedidos de Isenção de  
+                                        <b>11/12/2026</b> a 
+                                        <b>12/12/2026</b>
+
+                                                                            </p>
+                                                                                    </div>
+                    </td>
+                    <td class="col-3">
+                        <div class="vagas">
+                                                                                    <a href="/informacoes/27/" class="qtde" >
+                                                                    <span>Quantidade de Vagas</span>
+                                    <b>134</b>
+                                                                                                </a>
+                                                        <a href="/informacoes/27/" class="botao" >Mais Informações</a>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </li>
+                <li class="item">
+            <table>
+                <tr>
+                    <td class="col-1">
+                        <div class="imagem">
+                            <span class="helper"></span>
+                            <a href="/informacoes/9/" >
+                            <!--img src="/static/candidatos/img/teste-brasao.gif" /-->
+                                                            <img class="logomarca-cliente" src="/uploads/770/clientes/507022e2-7fce-419e-b91b-e568940edb88.png" style="max-height:77px; max-width: 92px;"/>
+                                                        </a>
+                        </div>
+                    </td>
+                    <td class="col-2">
+                        <div class="dados">
+                            <p class="tipo">Processo Seletivo </p>
+                            
+                                                            <a href="/informacoes/9/" ><h2><strong>PROCESSO SELETIVO PÚBLICO&nbsp;- 001/2026 - PREFEITURA MUNICIPAL DE CORDEIROS</strong></h2></a>
+                            
+                            
+                                                        <p class="edital"><span class="editaln">Edital nº</span> 001/2026</p>
+                                                                                                    <p class="inscricoes-info-mobile-only">Inscrições de 
+                                            <b>13/11/2026</b> a 
+                                            <b>10/12/2026</b>
+
+                                                                                    </p>
+                                
+                                                                                                    <p class="datasPedidosIsencao">Pedidos de Isenção de  
+                                        <b>13/11/2026</b> a 
+                                        <b>14/11/2026</b>
+
+                                                                            </p>
+                                                                                    </div>
+                    </td>
+                    <td class="col-3">
+                        <div class="vagas">
+                                                                                    <a href="/informacoes/9/" class="qtde" >
+                                                                    <span>Quantidade de Vagas</span>
+                                    <b>22</b>
+                                                                                                </a>
+                                                        <a href="/informacoes/9/" class="botao" >Mais Informações</a>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </li>
+                <li class="item">
+            <table>
+                <tr>
+                    <td class="col-1">
+                        <div class="imagem">
+                            <span class="helper"></span>
+                            <a href="/informacoes/22/" >
+                            <!--img src="/static/candidatos/img/teste-brasao.gif" /-->
+                                                            <img class="logomarca-cliente" src="/uploads/770/clientes/0fe6c8e5-4df3-4f97-b259-9e89399069fc.png" style="max-height:77px; max-width: 92px;"/>
+                                                        </a>
+                        </div>
+                    </td>
+                    <td class="col-2">
+                        <div class="dados">
+                            <p class="tipo">Processo Seletivo </p>
+                            
+                                                            <h3><a href="/informacoes/22/" >PROCESSO SELETIVO SIMPLIFICADO - 044/2026 - PREFEITURA MUNICIPAL DE CAPIM GROSSO</a></h3>
+                            
+                            
+                                                        <p class="edital"><span class="editaln">Edital nº</span> 001/2026</p>
+                                                                                                    <p class="inscricoes-info-mobile-only">Inscrições de 
+                                            <b>29/07/2026</b> a 
+                                            <b>31/07/2026</b>
+
+                                                                                    </p>
+                                
+                                                                                                    <p class="datasPedidosIsencao">Pedidos de Isenção de  
+                                        <b>29/07/2026</b> a 
+                                        <b>29/07/2026</b>
+
+                                                                            </p>
+                                                                                    </div>
+                    </td>
+                    <td class="col-3">
+                        <div class="vagas">
+                                                                                    <a href="/informacoes/22/" class="qtde" >
+                                                                    <span>Quantidade de Vagas</span>
+                                    <b>97</b>
+                                                                                                </a>
+                                                        <a href="/informacoes/22/" class="botao" >Mais Informações</a>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </li>
+                <li class="item">
+            <table>
+                <tr>
+                    <td class="col-1">
+                        <div class="imagem">
+                            <span class="helper"></span>
+                            <a href="/informacoes/18/" >
+                            <!--img src="/static/candidatos/img/teste-brasao.gif" /-->
+                                                            <img class="logomarca-cliente" src="/uploads/770/clientes/064079d1-3354-4e2d-99c2-56f67ce6db16.png" style="max-height:77px; max-width: 92px;"/>
+                                                        </a>
+                        </div>
+                    </td>
+                    <td class="col-2">
+                        <div class="dados">
+                            <p class="tipo">Concurso Público </p>
+                            
+                                                            <h3><a href="/informacoes/18/" >CONCURSO PÚBLICO - 001/2026 - PREFEITURA MUNICIPAL DE MARACÁS/BA</a></h3>
+                            
+                            
+                                                        <p class="edital"><span class="editaln">Edital nº</span> 001/2026</p>
+                                                                                                    <p class="inscricoes-info-mobile-only">Inscrições de 
+                                            <b>26/06/2026</b> a 
+                                            <b>27/06/2026</b>
+
+                                                                                    </p>
+                                
+                                                                                                    <p class="datasPedidosIsencao">Pedidos de Isenção de  
+                                        <b>26/05/2026</b> a 
+                                        <b>29/05/2026</b>
+
+                                                                            </p>
+                                                                                    </div>
+                    </td>
+                    <td class="col-3">
+                        <div class="vagas">
+                                                                                    <a href="/informacoes/18/" class="qtde" >
+                                                                    <span>Quantidade de Vagas</span>
+                                    <b>22</b>
+                                                                                                </a>
+                                                        <a href="/informacoes/18/" class="botao" >Mais Informações</a>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </li>
+                <li class="item">
+            <table>
+                <tr>
+                    <td class="col-1">
+                        <div class="imagem">
+                            <span class="helper"></span>
+                            <a href="/informacoes/14/" >
+                            <!--img src="/static/candidatos/img/teste-brasao.gif" /-->
+                                                            <img class="logomarca-cliente" src="/uploads/770/clientes/33715f72-75f7-4469-a898-38e09b815c1a.png" style="max-height:77px; max-width: 92px;"/>
+                                                        </a>
+                        </div>
+                    </td>
+                    <td class="col-2">
+                        <div class="dados">
+                            <p class="tipo">Concurso Público </p>
+                            
+                                                            <h3><a href="/informacoes/14/" >CONCURSO PÚBLICO - 001/2026 - PREFEITURA MUNICIPAL DE SAUBARA</a></h3>
+                            
+                            
+                                                        <p class="edital"><span class="editaln">Edital nº</span> 001/2026</p>
+                                                                                                    <p class="inscricoes-info-mobile-only">Inscrições de 
+                                            <b>26/01/2026</b> a 
+                                            <b>26/02/2026</b>
+
+                                                                                    </p>
+                                
+                                                                                                    <p class="datasPedidosIsencao">Pedidos de Isenção de  
+                                        <b>26/01/2026</b> a 
+                                        <b>26/01/2026</b>
+
+                                                                            </p>
+                                                                                    </div>
+                    </td>
+                    <td class="col-3">
+                        <div class="vagas">
+                                                                                    <a href="/informacoes/14/" class="qtde" >
+                                                                    <span>Quantidade de Vagas</span>
+                                    <b>62</b>
+                                                                                                </a>
+                                                        <a href="/informacoes/14/" class="botao" >Mais Informações</a>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </li>
+            </ul>
+
+</div>
+
+    
+    </div>
+
+
+
+
+
+
+
+
+<div id="Rodape" class="naoimprimir">
+                
+        
+        <div class="ProSeleta">
+            <div class="Conteudo">
+                
+                <div class="info">
+                    <a href="/">Início</a>
+                                                                        <a href="/conteudo/1001/">Banco de Provas</a>
+                         /
+                                                                        <a href="/conteudo/1000/">Fale Conosco</a>
+                         /
+                                                                            </div>
+
+                
+                <div class="siteSeguro">
+                    <p>Site 100% Seguro</p>
+                </div>
+                
+            </div>
+        </div>
+
+        
+                    <div class="final">
+                <div class="Conteudo" >
+                    <div class="links">
+                        &copy; INSTITUTO PROATIVA DE GESTAO EDUCACIONAL - IPGE
+                                                                    </div>
+                                            <div class="DesenvolvimentoProSeleta">
+                            Desenvolvido por <a href="http://www.proseleta.com.br/" target="_blank">ProSeleta - Gestão de Processos Seletivos Online</a>
+                        </div>
+                                    </div>
+            </div>
+                    
+        </div>
+        
+    </div>
+    
+
+
+
+
+
+        <div vw class="enabled">
+        <div vw-access-button class="active"></div>
+        <div vw-plugin-wrapper>
+        <div class="vw-plugin-top-wrapper"></div>
+        </div>
+    </div>
+    
+    <style>
+        /* Ancorado em rem (escala no zoom e na fonte) e acima do WhatsApp; z-index alto
+           pra nao sumir atras do topo. */
+        div[vw].enabled { transform: none !important; }
+        div[vw].enabled div[vw-access-button] {
+            position: fixed !important;
+            right: 1rem !important;
+            bottom: 6rem !important;
+            top: auto !important;
+            left: auto !important;
+            z-index: 1000000 !important;
+        }
+        @media (max-width: 768px) {
+            div[vw].enabled div[vw-access-button] {
+                right: .75rem !important;
+                bottom: 5rem !important;
+            }
+        }
+    </style>
+    
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js" charset="UTF-8"></script>
+    <script>
+        try {
+            new window.VLibras.Widget('https://vlibras.gov.br/app');
+        } finally {
+        }
+    </script>
+
+
+
+</body>
+</html>
+
+
+<script>
+
+    document.onkeyup=function(e){
+
+        if(e.which == 27){
+              $('#bannerConcurso').hide();
+        }
+
+    }
+
+    $( "#FechaBanner" ).click(function() {
+        $('#bannerConcurso').hide();
+    });
+
+    var W = $("#ImgBanner").width();
+    $("#BlocoBanner").css("width", W);
+
+    $( document ).ready(function() {
+        $('#bannerConcurso').show();
+        var W = $("#ImgBanner").width();
+        $("#BlocoBanner").css("width", W);
+    });
+
+    $(function() {
+        $("#menuMobileCategorias").html(`<h3 class="menu-title menu-lateral-mobile-title">         Concursos:
+    </h3>
+
+    <li class="menu-item ">
+        <a href="/index/abertos/">Inscrições Abertas</a>
+    </li>
+    <li class="menu-item  active ">
+        <a href="/index/1/">Em andamento</a>
+    </li>
+    <li class="menu-item ">
+        <a href="/index/2/">Homologado</a>
+    </li>
+    <li class="menu-item ">
+        <a href="/index/3/">Finalizado</a>
+    </li>
+    <li class="menu-item ">
+        <a href="/index/4/">Suspenso</a>
+    </li>
+    <li class="menu-item ">
+        <a href="/index/5/">Cancelado</a>
+    </li>
+
+
+
+`);
+    })
+
+
+
+</script>
+
+

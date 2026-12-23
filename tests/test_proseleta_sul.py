@@ -199,6 +199,7 @@ def test_processar_processo_dry_run_nao_escreve_e_cobre_todo_medico(monkeypatch)
     monkeypatch.setattr(script, "_baixar", lambda url: html)
     monkeypatch.setattr(script.time, "sleep", lambda s: None)
     monkeypatch.setattr(script, "_resolver_codigo_ibge", lambda conn, m, uf: 4209409)
+    monkeypatch.setattr(script, "_nome_canonico", lambda codigo, uf, fallback: fallback)
     monkeypatch.setattr(script.db, "inserir_vaga_com_evidencia", lambda *a, **k: (_ for _ in ()).throw(AssertionError("escreveu")))
     monkeypatch.setattr(script.db, "upsert_municipio", lambda *a, **k: (_ for _ in ()).throw(AssertionError("escreveu")))
     item = proseleta.listar_processos_abertos(_ler("univali", "abertos.html"), "univali", em_abertos=True)[0]
