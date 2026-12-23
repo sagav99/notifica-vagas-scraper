@@ -25,4 +25,4 @@ def test_dia_util_e_post_da_vaga_do_dia():
 def test_slides_esperados_por_tipo():
     # post da vaga do dia = 6 slides desde 07/12 (slide 2 "Tudo sobre a vaga"); sem "Comente VAGA" (09/12) sai com 5
     assert postar.SLIDES_POR_TIPO == {"abertura": 7, "fechamento": 7, "vaga": 6}
-    assert postar.SLIDES_ACEITOS == {"vaga": {5, 6}}
+    assert postar.SLIDES_ACEITOS == {"vaga": {5, 6}, "abertura": {7, 10}}
