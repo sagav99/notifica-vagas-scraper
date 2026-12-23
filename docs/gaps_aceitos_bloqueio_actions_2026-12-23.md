@@ -5,20 +5,21 @@ Origem: `docs/revisao_noite_2026-12-23/02_cobertura_concursos.md` (repo do site)
 ## O que acontecia
 
 `coleta-bancas-sul.yml` rodava 8 tenants ProSeleta + FAFIPA + Fucap com `|| echo "tenant X falhou"`.
-O erro era engolido e o workflow terminava "success" com 6 fontes fora, desde 11/12 (Objetiva e Univali
-já desde 13/11).
+O erro era engolido e o workflow terminava "success" com 6 fontes fora (nas 5 rodadas que li; o relatório de
+cobertura aponta desde 11/12, e Objetiva/Univali já desde 13/11: não conferi essas datas).
 
 | Tenant | URL | Erro no log do Actions | Rodadas conferidas |
 |---|---|---|---|
-| Objetiva | concursos.objetivas.com.br | `403 Client Error: Forbidden` | 11, 15, 17, 22 e 23/12 |
+| Objetiva | concursos.objetivas.com.br | `403 Client Error: Forbidden` | 15, 17, 18, 22 e 23/12 |
 | Univali | univali.selecao.net.br | `403 Client Error: Forbidden` | idem |
 | AvançaSP | avancasp.selecao.net.br | `403 Client Error: Forbidden` | idem |
 | ABCP | abcp.selecao.net.br | `403 Client Error: Forbidden` | idem |
 | FAFIPA | fafipa.selecao.net.br | `nenhum concurso encontrado (layout mudou?)` | idem |
 | Fucap | institutofucap.selecao.net.br | `nenhum concurso encontrado (layout mudou?)` | idem |
 
-Os runs são `gh run view <id> --log` de 49569067133 (15/12), 49949661282 (17/12), 50410221325 (18/12),
-50949670190 (22/12) e 51205905700 (23/12): todos com as mesmas 6 linhas.
+Os runs (`gh run view <id> --log`): 49569067133 (15/12), 49949661282 (17/12), 50410221325 (18/12),
+50949670190 (22/12) e 51205905700 (23/12): todos com as mesmas 6 linhas. O rodar_fafipa só imprime
+"layout mudou?" para o fafipa nas rodadas lidas; o fucap aparece no log de 23/12.
 
 ## Causa provável (evidência)
 
@@ -27,10 +28,10 @@ Os runs são `gh run view <id> --log` de 49569067133 (15/12), 49949661282 (17/12
    Instituto DOM) também estão atrás do Cloudflare, mas em zonas/domínios próprios: o bloqueio é por
    zona/configuração, não do Cloudflare em geral.
 2. Da máquina do usuário (IP residencial), os 6 respondem 200 e o parser acha os processos, com ou sem
-   User-Agent (`curl` sem UA e com o UA do robô: mesmos 200 e mesmo tamanho de corpo, +/- 150 bytes).
+   User-Agent (`curl` sem UA e com o UA do robô: mesmos 200 e corpo do mesmo tamanho, diferença de até ~175 bytes).
    FAFIPA: 12 concursos na home; Fucap: 12 (parser `fafipa.listar_concursos`). Ou seja, o código está certo
    e o layout NÃO mudou.
-3. Do Actions (IP de datacenter da Microsoft) o mesmo pedido volta 403 (4 tenants que usam
+3. Do Actions (IP de datacenter, provavelmente Azure) o mesmo pedido volta 403 (4 tenants que usam
    `raise_for_status`) ou uma página de bloqueio (FAFIPA/Fucap, cujo script não checava o status e
    interpretava a página de desafio como home sem concursos: daí "layout mudou?").
 4. Conclusão: bloqueio por reputação de IP/ASN (Cloudflare Bot Fight / regra de WAF do cliente), não
