@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 import requests
 
 from notifica_vagas_scraper import db, ibge
+from notifica_vagas_scraper.deteccao_bloqueio import detectar_bloqueio_html
 from notifica_vagas_scraper.classificar_medico import eh_cargo_medico
 from notifica_vagas_scraper.fontes import fafipa
 from notifica_vagas_scraper.ufs import UFS_PROJETO
@@ -38,10 +39,26 @@ def tipo_oportunidade(tipo: str | None, titulo: str) -> str | None:
     return None
 
 
+def baixar(url: str) -> str:
+    """GET que não confunde bloqueio anti-bot com "layout mudou": desde 2026-12-11 o Cloudflare
+    devolve 403/desafio ao IP do GitHub Actions e a página de bloqueio chegava como se fosse a home
+    (0 concursos). Levanta RuntimeError com o motivo."""
+    resposta = requests.get(url, headers=UA, timeout=60)
+    motivo = detectar_bloqueio_html(status_code=resposta.status_code, corpo=resposta.text)
+    if motivo is None and resposta.status_code >= 400:
+        motivo = f"HTTP {resposta.status_code}"
+    if motivo:
+        raise RuntimeError(f"{url} bloqueada/inacessível: {motivo}")
+    return resposta.text
+
+
 def main(dry_run: bool, tenant: str = "fafipa") -> None:
     hoje = hoje_brasilia()
     base, url_lista, banca = fafipa.TENANTS[tenant]
-    home = requests.get(url_lista, headers=UA, timeout=60).text
+    try:
+        home = baixar(url_lista)
+    except RuntimeError as exc:
+        raise SystemExit(f"ERRO: {exc}")
     ids = fafipa.listar_concursos(home, base)
     print(f"{len(ids)} concurso(s) na home.")
     if not ids:
@@ -57,7 +74,7 @@ def main(dry_run: bool, tenant: str = "fafipa") -> None:
         for cid, url in sorted(ids.items()):
             time.sleep(PAUSA)
             try:
-                c = fafipa.interpretar_pagina(requests.get(url, headers=UA, timeout=60).text, cid, url)
+                c = fafipa.interpretar_pagina(baixar(url), cid, url)
             except Exception as exc:
                 print(f"  {cid}: ERRO {exc}")
                 continue
