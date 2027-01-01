@@ -241,7 +241,7 @@ _FIM_NOME_MUNICIPIO = re.compile(
     r"\s*\(|\s*[/,.;:–—]|\s+-\s+|\s+-(?=[A-Za-z]{2}\b)|\s+(?:Concurso|Processo|Sele[çc][ãa]o|Edital|Aviso|AVISO|CONCURSO|PROCESSO|SELE[ÇC][ÃA]O|Retifica)\b|\s+\d"
 )
 _ENTIDADE_MUNICIPAL = re.compile(
-    r"(?P<tipo>Prefeitura(?:\s+Municipal)?|Munic[ií]pio|Secretaria(?:\s+Municipal)?\s+de\s+Sa[úu]de)"
+    r"(?P<tipo>Prefeitura\s+d[oe]\s+Munic[ií]pio|Prefeitura(?:\s+Municipal)?|Munic[ií]pio|Secretaria(?:\s+Municipal)?\s+de\s+Sa[úu]de)"
     r"(?:\s+da\s+Est[âa]ncia\s+[A-Za-zÀ-ú]+)?(?:\s+(?:de|do|da|DE|DO|DA))?\s+(?P<resto>[A-Za-zÀ-ú].*)$",
     re.I,
 )

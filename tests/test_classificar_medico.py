@@ -68,3 +68,7 @@ def test_espelho_das_especialidades_do_lado_ts():
         assert eh_cargo_medico(cargo), cargo
     assert not eh_cargo_medico("Cirurgião Dentista Odontopediatra")
     assert not eh_cargo_medico("Técnico de Enfermagem Pediátrica")
+
+
+def test_hebiatra_e_medico():
+    assert eh_cargo_medico("hebiatra (Medicina da Adolescência)")

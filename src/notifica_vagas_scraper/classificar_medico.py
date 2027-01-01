@@ -30,6 +30,7 @@ _ESPECIALIDADES_SEM_PREFIXO = [
     # espelho do lado TS (2026-10-30)
     "cirurgiao vascular", "neurocirurg", "medicina hospitalar", "arritmolog", "cirurgia plastica",
     "cirurgiao plastico", "cirurgia refrativa", "ceratocone", "radiologia e diagnostico por imagem",
+    "hebiatr", "medicina da adolescencia",
 ]
 
 # Profissão de saúde não-médica cujo nome colide por substring com uma

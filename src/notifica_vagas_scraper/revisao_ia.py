@@ -238,7 +238,10 @@ vaga FOR o programa de treinamento (bolsa, R1/R2/R3, "programa de \
 residência médica" como curso, ensino em serviço). Não confunda com pós-graduação \
 genérica de outra área nem com cargo efetivo que simplesmente exige \
 alguma especialização como pré-requisito (isso continua vaga de emprego \
-normal, não rejeite só por a palavra "especialização" aparecer). Ausência \
+normal, não rejeite só por a palavra "especialização" aparecer). Contratação \
+temporária (seleção pública simplificada, PSS, "prazo determinado", "necessidade \
+temporária de excepcional interesse público") é vaga válida e NUNCA é motivo de \
+rejeição (achado real, 2027-01-01: Bonito/PE, médico da atenção primária). Ausência \
 isolada de campo opcional (datas de inscrição, número de edital, \
 texto_extraido) enquanto `cargo` e `orgao` identificam a vaga não é, \
 sozinha, motivo de rejeição.

@@ -115,7 +115,9 @@ def processar_processo(
     ja_processados: set[str],
     *,
     dry_run: bool = False,
+    filtro=None,
 ) -> int:
+    """`filtro(medicas, item)` (coletor nacional): devolve só as linhas que ainda não temos, com o nome do cargo limpo."""
     if item.municipio and not item.uf and tenant.ufs_provaveis:
         item.uf = _resolver_uf_por_nome(conn, item.municipio, tenant.ufs_provaveis)
         if item.uf is None:
@@ -142,6 +144,8 @@ def processar_processo(
             medicas = [proseleta.VagaTabela(None, cargo_titulo, None, None, None, None, None, True, None)]
             print(f"  sem tabela de cargos; cargo médico no título: '{cargo_titulo}' (salário/vagas ficam para a completude)")
     print(f"  {len(tabela)} cargo(s) na tabela, {len(medicas)} médico(s)")
+    if filtro:
+        medicas = filtro(medicas, item)
     if not medicas:
         return 0
 
